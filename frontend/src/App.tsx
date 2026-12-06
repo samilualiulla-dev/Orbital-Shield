@@ -19,6 +19,7 @@ const AIAnalyst = lazy(() => import('./pages/AIAnalyst'));
 const Reports = lazy(() => import('./pages/Reports'));
 const Sources = lazy(() => import('./pages/Sources'));
 const Settings = lazy(() => import('./pages/Settings'));
+const ModelLibrary = lazy(() => import('./pages/ModelLibrary'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const TITLES: [RegExp, string][] = [
@@ -26,7 +27,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/intelligence\/maneuvers/, 'Maneuver Detection'], [/^\/intelligence/, 'Orbital Intelligence'],
   [/^\/debris/, 'Debris Analysis'], [/^\/reentry/, 'Re-entry Monitoring'], [/^\/constellations/, 'Constellations'],
   [/^\/catalog/, 'Object Catalog'], [/^\/objects/, 'Object'], [/^\/simulation/, 'Simulation Lab'], [/^\/ai/, 'AI Analyst'],
-  [/^\/reports/, 'Reports'], [/^\/sources/, 'Data Sources'], [/^\/settings/, 'Settings'],
+  [/^\/reports/, 'Reports'], [/^\/sources\/models/, '3D Model Library'], [/^\/sources/, 'Data Sources'], [/^\/settings/, 'Settings'],
 ];
 
 function TitleSync() {
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="/ai" element={<AIAnalyst />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/sources" element={<Sources />} />
+          <Route path="/sources/models" element={<ModelLibrary />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

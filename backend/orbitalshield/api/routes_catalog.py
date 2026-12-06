@@ -261,6 +261,8 @@ def visual_catalog(s: Session = Depends(get_session)):
         for r in s.scalars(select(ProviderRecord).where(ProviderRecord.provider == "esa-discos",
                                                          ProviderRecord.status == "found",
                                                          ProviderRecord.norad_id.in_(chunk))):
+            if (r.identity or {}).get("status") == "conflict":
+                continue  # COSPAR mismatch: do not scale a model with data that may describe another object
             p = (r.attributes or {}).get("physical") or {}
             dims = [p.get(k) for k in ("width_m", "height_m", "depth_m", "length_m", "diameter_m", "span_m")]
             dims = [d for d in dims if isinstance(d, (int, float)) and d > 0]

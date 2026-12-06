@@ -5,25 +5,25 @@ import type { Category, Tier } from '@/api/types';
  * custom properties in styles/tokens.css — change both together.
  */
 export const UI = {
-  bg: '#0E1319',
-  bg2: '#111820',
-  surface: '#171F28',
-  raised: '#1C2630',
-  surface2: '#202A34',
-  selected: '#202E3B',
-  border: '#303B45',
-  borderSubtle: '#27313A',
-  text1: '#E2E7EC',
-  text2: '#A3AFBA',
-  text3: '#7C8996',
-  accent: '#7895AC',
-  accentHover: '#8DA8BC',
-  success: '#78A18D',
-  warning: '#C5A16A',
+  bg: '#11171C',
+  bg2: '#151D24',
+  surface: '#1B242C',
+  raised: '#26323B',
+  surface2: '#202B34',
+  selected: '#344757',
+  border: '#303B44',
+  borderSubtle: '#29333B',
+  text1: '#E0E5E9',
+  text2: '#A8B2BB',
+  text3: '#84909A',
+  accent: '#8298A9',
+  accentHover: '#97ABBB',
+  success: '#83A48F',
+  warning: '#C5A36E',
   serious: '#CB8C69',
-  critical: '#C77F78',
-  neutral: '#8D9AA7',
-  space: '#0A0F14',
+  critical: '#C47D79',
+  neutral: '#909DA8',
+  space: '#0C1116',
 };
 
 /**
@@ -77,7 +77,7 @@ export const PAIR = { a: CAT.blue, b: CAT.copper };
 
 /** Chart chrome. */
 export const CHART = {
-  grid: '#232D37',
+  grid: '#27313A',
   axis: UI.text3,
   text: UI.text1,
   cursor: UI.accent,

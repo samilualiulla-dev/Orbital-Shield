@@ -5,41 +5,41 @@
   color-scheme: dark;
 
   /* backgrounds and surfaces */
-  --app-bg: #0e1319;        /* page */
-  --app-bg-2: #111820;      /* sidebar, side rails, inset wells */
-  --surface: #171f28;       /* sections, panels */
-  --surface-raised: #1c2630;/* popovers, tooltips, modals */
-  --surface-2: #202a34;     /* controls, hover */
-  --selected: #202e3b;      /* selected row / nav item */
-  --space: #0a0f14;         /* 3D canvas */
+  --app-bg: #11171c;        /* page */
+  --app-bg-2: #151d24;      /* sidebar, side rails, inset wells */
+  --surface: #1b242c;       /* sections, panels */
+  --surface-raised: #26323b;/* popovers, tooltips, modals */
+  --surface-2: #202b34;     /* controls, hover */
+  --selected: #344757;      /* selected row / nav item */
+  --space: #0c1116;         /* 3D canvas */
 
-  --border: #303b45;
-  --border-subtle: #27313a;
-  --divider: #222b34;
+  --border: #303b44;
+  --border-subtle: #29333b;
+  --divider: #252f37;
 
   /* text */
-  --text-1: #e2e7ec;        /* 13.4:1 on surface */
-  --text-2: #a3afba;        /* 7.4:1 */
-  --text-3: #7c8996;        /* 4.6:1 — labels, meta */
+  --text-1: #e0e5e9;        /* 12.6:1 on surface */
+  --text-2: #a8b2bb;        /* 7.3:1 */
+  --text-3: #84909a;        /* 4.8:1 — labels, meta */
 
   /* accent */
-  --accent: #7895ac;
-  --accent-hover: #8da8bc;
-  --accent-ink: #0e1319;    /* text on accent fill, 6:1 */
-  --accent-soft: rgba(120, 149, 172, 0.14);
-  --accent-ring: rgba(120, 149, 172, 0.35);
+  --accent: #8298a9;
+  --accent-hover: #97abbb;
+  --accent-ink: #11171c;    /* text on accent fill, 6.2:1 */
+  --accent-soft: rgba(130, 152, 169, 0.14);
+  --accent-ring: rgba(130, 152, 169, 0.4);
 
   /* status — state only, never a data series; always with icon or label */
-  --success: #78a18d;
-  --warning: #c5a16a;
+  --success: #83a48f;
+  --warning: #c5a36e;
   --serious: #cb8c69;
-  --critical: #c77f78;
-  --neutral: #8d9aa7;
-  --warning-soft: rgba(197, 161, 106, 0.09);
-  --warning-line: rgba(197, 161, 106, 0.28);
-  --critical-soft: rgba(199, 127, 120, 0.1);
-  --critical-line: rgba(199, 127, 120, 0.38);
-  --success-line: rgba(120, 161, 141, 0.38);
+  --critical: #c47d79;
+  --neutral: #909da8;
+  --warning-soft: rgba(197, 163, 110, 0.09);
+  --warning-line: rgba(197, 163, 110, 0.3);
+  --critical-soft: rgba(196, 125, 121, 0.1);
+  --critical-line: rgba(196, 125, 121, 0.4);
+  --success-line: rgba(131, 164, 143, 0.4);
   --serious-line: rgba(203, 140, 105, 0.4);
 
   /* categorical (mirrors CAT in colors.ts) */

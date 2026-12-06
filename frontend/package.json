@@ -28,6 +28,9 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/geojson": "^7946.0.16",
@@ -38,7 +41,10 @@
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
     "@vitejs/plugin-react": "^4.7.0",
+    "draco3dgltf": "^1.5.9",
     "jsdom": "^25.0.1",
+    "meshoptimizer": "^0.22.0",
+    "sharp": "^0.33.5",
     "typescript": "^5.9.3",
     "vite": "^5.4.21",
     "vitest": "^2.1.9"

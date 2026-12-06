@@ -1,0 +1,1387 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-06T16:35:40.804Z",
+  "frame": "+X along-track, +Y zenith, -Y nadir, +Z cross-track; geometry normalised to a largest dimension of 1",
+  "accuracy_levels": {
+    "exact": "Verified model of the identified spacecraft (or of an identical spacecraft series).",
+    "representative": "Model of the spacecraft family or class; details and generation may differ from the object.",
+    "generic": "Generalised geometry used when no more specific information is available."
+  },
+  "models": [
+    {
+      "id": "starlink",
+      "name": "Starlink (flat-panel bus, single solar array)",
+      "family": "starlink",
+      "accuracy": "representative",
+      "kind": "procedural",
+      "asset": "/models/procedural/starlink.glb",
+      "lod1": "/models/procedural/starlink.lod1.glb",
+      "bytes": 22544,
+      "triangles": {
+        "lod0": 228,
+        "lod1": 48
+      },
+      "arrays": 1,
+      "dims_m": [
+        2.89,
+        8.6,
+        2.6
+      ],
+      "size_m": 8.5,
+      "size_ref": "approx.; published span ~9 m",
+      "generation": "not identified",
+      "note": "Representative of the Starlink v1.x configuration: flat chassis with phased-array antennas facing Earth and a single solar array. Starlink generations differ (V2 Mini has two arrays); the generation of a catalogue object is not verified.",
+      "references": [
+        "eoPortal, Starlink Satellite Constellation (flat-panel design, single solar array)",
+        "Krebs (2023) via arXiv:2403.05150 — bus ~1.5 × 3 m, single array"
+      ],
+      "source": {
+        "name": "OrbitalShield (procedural geometry)",
+        "url": null,
+        "license": "Part of OrbitalShield; built by scripts/build-models.mjs from public descriptions."
+      },
+      "match": {
+        "groups": [
+          "starlink"
+        ],
+        "name": "^STARLINK"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "oneweb",
+      "name": "OneWeb (Gen 1)",
+      "family": "oneweb",
+      "accuracy": "representative",
+      "kind": "procedural",
+      "asset": "/models/procedural/oneweb.glb",
+      "lod1": "/models/procedural/oneweb.lod1.glb",
+      "bytes": 36220,
+      "triangles": {
+        "lod0": 316,
+        "lod1": 140
+      },
+      "arrays": 2,
+      "dims_m": [
+        1.03,
+        1.5,
+        5.62
+      ],
+      "size_m": 5,
+      "size_ref": "approximate",
+      "generation": "not identified (proportions approximate the first-generation satellites)",
+      "note": "Compact ~150 kg bus with two solar wings and Ku-band antennas facing Earth. Proportions approximated from published imagery.",
+      "references": [
+        "Airbus / OneWeb Satellites: ~150 kg satellites, 1,200 km near-polar orbit"
+      ],
+      "source": {
+        "name": "OrbitalShield (procedural geometry)",
+        "url": null,
+        "license": "Part of OrbitalShield; built by scripts/build-models.mjs from public descriptions."
+      },
+      "match": {
+        "groups": [
+          "oneweb"
+        ],
+        "name": "^ONEWEB"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "gps",
+      "name": "GPS navigation satellite (Block III proportions)",
+      "family": "gps",
+      "accuracy": "representative",
+      "kind": "procedural",
+      "asset": "/models/procedural/gps.glb",
+      "lod1": "/models/procedural/gps.lod1.glb",
+      "bytes": 59320,
+      "triangles": {
+        "lod0": 772,
+        "lod1": 188
+      },
+      "arrays": 2,
+      "dims_m": [
+        1.82,
+        3.83,
+        14.4
+      ],
+      "size_m": 13,
+      "size_ref": "approximate span",
+      "generation": "not identified (GPS IIR, IIR-M, IIF and III are in service)",
+      "note": "Body proportions from the GPS III fact sheet, Earth-facing L-band antenna array, two solar wings. Older blocks look different.",
+      "references": [
+        "US Space Force GPS III fact sheet: 97 in wide × 70 in deep × 134 in high",
+        "Air & Space Forces Magazine: GPS IIF span incl. solar panels 43.1 ft"
+      ],
+      "source": {
+        "name": "OrbitalShield (procedural geometry)",
+        "url": null,
+        "license": "Part of OrbitalShield; built by scripts/build-models.mjs from public descriptions."
+      },
+      "match": {
+        "groups": [
+          "gps-ops"
+        ],
+        "name": "^(NAVSTAR|GPS )"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "galileo",
+      "name": "Galileo (FOC)",
+      "family": "galileo",
+      "accuracy": "representative",
+      "kind": "procedural",
+      "asset": "/models/procedural/galileo.glb",
+      "lod1": "/models/procedural/galileo.lod1.glb",
+      "bytes": 43092,
+      "triangles": {
+        "lod0": 436,
+        "lod1": 152
+      },
+      "arrays": 2,
+      "dims_m": [
+        1.4,
+        3,
+        14.7
+      ],
+      "size_m": 14.67,
+      "size_ref": "ESA: 14.67 m span (FOC)",
+      "generation": "not identified (model uses FOC proportions; IOV satellites differ slightly)",
+      "note": "Body 2.5 × 1.2 × 1.1 m, 1.4 m L-band antenna facing Earth, two 1 × 5 m solar wings (14.67 m span).",
+      "references": [
+        "ESA, Galileo facts and figures",
+        "OHB System, Galileo FOC satellites data sheet"
+      ],
+      "source": {
+        "name": "OrbitalShield (procedural geometry)",
+        "url": null,
+        "license": "Part of OrbitalShield; built by scripts/build-models.mjs from public descriptions."
+      },
+      "match": {
+        "groups": [
+          "galileo"
+        ],
+        "name": "^GSAT0"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "navigation",
+      "name": "Navigation satellite (generic)",
+      "family": "navigation",
+      "accuracy": "generic",
+      "kind": "procedural",
+      "asset": "/models/procedural/navigation.glb",
+      "lod1": "/models/procedural/navigation.lod1.glb",
+      "bytes": 59320,
+      "triangles": {
+        "lod0": 772,
+        "lod1": 188
+      },
+      "arrays": 2,
+      "dims_m": [
+        1.82,
+        3.83,
+        14.4
+      ],
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "Generic navigation-satellite geometry used for GLONASS and BeiDou; not a model of these spacecraft.",
+      "references": [],
+      "source": {
+        "name": "OrbitalShield (procedural geometry)",
+        "url": null,
+        "license": "Part of OrbitalShield; built by scripts/build-models.mjs from public descriptions."
+      },
+      "match": {
+        "groups": [
+          "glo-ops",
+          "beidou"
+        ]
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "payload",
+      "name": "Satellite (generic)",
+      "family": "payload",
+      "accuracy": "generic",
+      "kind": "procedural",
+      "asset": "/models/procedural/payload.glb",
+      "lod1": "/models/procedural/payload.lod1.glb",
+      "bytes": 37480,
+      "triangles": {
+        "lod0": 328,
+        "lod1": 140
+      },
+      "arrays": 2,
+      "dims_m": [
+        1.62,
+        2.34,
+        8.54
+      ],
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "Generic box bus with two solar wings, used when no specific model is available.",
+      "references": [],
+      "source": {
+        "name": "OrbitalShield (procedural geometry)",
+        "url": null,
+        "license": "Part of OrbitalShield; built by scripts/build-models.mjs from public descriptions."
+      },
+      "match": {},
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "rocket-body",
+      "name": "Rocket body (generic upper stage)",
+      "family": "rocket-body",
+      "accuracy": "generic",
+      "kind": "procedural",
+      "asset": "/models/procedural/rocket-body.glb",
+      "lod1": "/models/procedural/rocket-body.lod1.glb",
+      "bytes": 43832,
+      "triangles": {
+        "lod0": 628,
+        "lod1": 140
+      },
+      "arrays": 0,
+      "dims_m": [
+        8.2,
+        3.19,
+        3.04
+      ],
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "Generic orbital stage: cylindrical tank structure and engine nozzle. Attitude of rocket bodies is unknown (usually tumbling).",
+      "references": [],
+      "source": {
+        "name": "OrbitalShield (procedural geometry)",
+        "url": null,
+        "license": "Part of OrbitalShield; built by scripts/build-models.mjs from public descriptions."
+      },
+      "match": {},
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "debris",
+      "name": "Debris fragment (generic)",
+      "family": "debris",
+      "accuracy": "generic",
+      "kind": "procedural",
+      "asset": "/models/procedural/debris.glb",
+      "lod1": "/models/procedural/debris.lod1.glb",
+      "bytes": 16068,
+      "triangles": {
+        "lod0": 96,
+        "lod1": 76
+      },
+      "arrays": 0,
+      "dims_m": [
+        1.11,
+        0.49,
+        0.78
+      ],
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "Irregular fragment geometry. Real fragments vary widely in size and shape.",
+      "references": [],
+      "source": {
+        "name": "OrbitalShield (procedural geometry)",
+        "url": null,
+        "license": "Part of OrbitalShield; built by scripts/build-models.mjs from public descriptions."
+      },
+      "match": {},
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "name": "Unidentified object (generic)",
+      "family": "unknown",
+      "accuracy": "generic",
+      "kind": "procedural",
+      "asset": "/models/procedural/unknown.glb",
+      "lod1": "/models/procedural/unknown.lod1.glb",
+      "bytes": 7496,
+      "triangles": {
+        "lod0": 36,
+        "lod1": 36
+      },
+      "arrays": 0,
+      "dims_m": [
+        0.93,
+        0.75,
+        0.84
+      ],
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "Neutral geometry for objects without classification.",
+      "references": [],
+      "source": {
+        "name": "OrbitalShield (procedural geometry)",
+        "url": null,
+        "license": "Part of OrbitalShield; built by scripts/build-models.mjs from public descriptions."
+      },
+      "match": {},
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "iss",
+      "name": "International Space Station",
+      "family": "station",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/iss.glb",
+      "lod1": "/models/nasa/iss.lod1.glb",
+      "bytes": 671744,
+      "triangles": {
+        "lod0": 89975,
+        "source": 174440,
+        "lod1": 4023
+      },
+      "arrays": 0,
+      "size_m": 109,
+      "size_ref": "NASA: 109 m (truss length)",
+      "generation": null,
+      "note": "Station configuration as modelled by NASA; modules added later may be missing. Detached parts stored 30 m away from the station in the source file were removed.",
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/International Space Station (ISS) (B)/International Space Station (ISS) (B).glb"
+      },
+      "match": {
+        "norad": [
+          25544
+        ],
+        "name": "^ISS( \\(ZARYA\\))?$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "hubble",
+      "name": "Hubble Space Telescope",
+      "family": "science",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/hubble.glb",
+      "lod1": null,
+      "bytes": 216496,
+      "triangles": {
+        "lod0": 7672,
+        "source": 7672,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": 13.2,
+      "size_ref": "NASA: 13.2 m long",
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Hubble Space Telescope (A)/Hubble Space Telescope (A).glb"
+      },
+      "match": {
+        "norad": [
+          20580
+        ],
+        "name": "^HST$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "landsat-8",
+      "name": "Landsat 8",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/landsat-8.glb",
+      "lod1": null,
+      "bytes": 921784,
+      "triangles": {
+        "lod0": 77881,
+        "source": 85364,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Landsat 8/Landsat 8.glb"
+      },
+      "match": {
+        "norad": [
+          39084
+        ],
+        "name": "^LANDSAT[ -]?8$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "landsat-7",
+      "name": "Landsat 7",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/landsat-7.glb",
+      "lod1": null,
+      "bytes": 293828,
+      "triangles": {
+        "lod0": 40592,
+        "source": 40592,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Landsat 7/Landsat 7.glb"
+      },
+      "match": {
+        "norad": [
+          25682
+        ],
+        "name": "^LANDSAT[ -]?7$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "aqua",
+      "name": "Aqua",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/aqua.glb",
+      "lod1": null,
+      "bytes": 351016,
+      "triangles": {
+        "lod0": 41495,
+        "source": 115142,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Aqua (A)/Aqua (A).glb"
+      },
+      "match": {
+        "norad": [
+          27424
+        ],
+        "name": "^AQUA$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "aura",
+      "name": "Aura",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/aura.glb",
+      "lod1": null,
+      "bytes": 109456,
+      "triangles": {
+        "lod0": 6135,
+        "source": 6135,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Aura (A)/Aura (A).glb"
+      },
+      "match": {
+        "norad": [
+          28376
+        ],
+        "name": "^AURA$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "suomi-npp",
+      "name": "Suomi NPP",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/suomi-npp.glb",
+      "lod1": null,
+      "bytes": 179188,
+      "triangles": {
+        "lod0": 4024,
+        "source": 4024,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Suomi National Polar-orbiting Partnership (Suomi NPP)/Suomi National Polar-orbiting Partnership (Suomi NPP).glb"
+      },
+      "match": {
+        "norad": [
+          37849
+        ],
+        "name": "^(SUOMI )?NPP$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "gpm",
+      "name": "GPM Core Observatory",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/gpm.glb",
+      "lod1": null,
+      "bytes": 2357968,
+      "triangles": {
+        "lod0": 229052,
+        "source": 282774,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Global Precipitation Measurement/Global Precipitation Measurement.glb"
+      },
+      "match": {
+        "norad": [
+          39574
+        ],
+        "name": "^GPM[- ]?CORE$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icesat-2",
+      "name": "ICESat-2",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/icesat-2.glb",
+      "lod1": null,
+      "bytes": 1693340,
+      "triangles": {
+        "lod0": 157826,
+        "source": 201656,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Ice, Clouds, and Land Elevation Satellite-2 (ICESat-2) (A)/Ice, Clouds, and Land Elevation Satellite-2 (ICESat-2) (A).glb"
+      },
+      "match": {
+        "norad": [
+          43613
+        ],
+        "name": "^ICESAT-?2$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "oco-2",
+      "name": "OCO-2",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/oco-2.glb",
+      "lod1": null,
+      "bytes": 451868,
+      "triangles": {
+        "lod0": 40268,
+        "source": 41004,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Orbiting Carbon Observatory (OCO) 2/Orbiting Carbon Observatory (OCO) 2.glb"
+      },
+      "match": {
+        "norad": [
+          40059
+        ],
+        "name": "^OCO[ -]?2$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "calipso",
+      "name": "CALIPSO",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/calipso.glb",
+      "lod1": null,
+      "bytes": 595620,
+      "triangles": {
+        "lod0": 57287,
+        "source": 101051,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Cloud-Aerosol Lidar and Infrared Pathfinder Satellite (CALIPSO)/Cloud-Aerosol Lidar and Infrared Pathfinder Satellite (CALIPSO).glb"
+      },
+      "match": {
+        "norad": [
+          29108
+        ],
+        "name": "^CALIPSO$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cloudsat",
+      "name": "CloudSat",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/cloudsat.glb",
+      "lod1": null,
+      "bytes": 322456,
+      "triangles": {
+        "lod0": 39792,
+        "source": 73915,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/CloudSat (A)/CloudSat (A).glb"
+      },
+      "match": {
+        "norad": [
+          29107
+        ],
+        "name": "^CLOUDSAT$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sentinel-6",
+      "name": "Sentinel-6 Michael Freilich",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/sentinel-6.glb",
+      "lod1": null,
+      "bytes": 543040,
+      "triangles": {
+        "lod0": 22866,
+        "source": 22866,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Jason Continuity of Service (Sentinel-6)/Jason Continuity of Service (Sentinel-6).glb"
+      },
+      "match": {
+        "norad": [
+          46984
+        ],
+        "name": "^SENTINEL[- ]?6"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jason-2",
+      "name": "OSTM / Jason-2",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/jason-2.glb",
+      "lod1": null,
+      "bytes": 449364,
+      "triangles": {
+        "lod0": 40738,
+        "source": 65314,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Ocean Surface Topography Mission (OSTM Jason-2)/Ocean Surface Topography Mission (OSTM Jason-2).glb"
+      },
+      "match": {
+        "norad": [
+          33105
+        ],
+        "name": "^(OSTM/)?JASON[- ]?2$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "family": "science",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/swift.glb",
+      "lod1": null,
+      "bytes": 414464,
+      "triangles": {
+        "lod0": 38032,
+        "source": 38032,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Swift/Swift.glb"
+      },
+      "match": {
+        "norad": [
+          28485
+        ],
+        "name": "^SWIFT$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "fermi",
+      "name": "Fermi",
+      "family": "science",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/fermi.glb",
+      "lod1": null,
+      "bytes": 2207820,
+      "triangles": {
+        "lod0": 153983,
+        "source": 172788,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Fermi Gamma-ray Large Area Space Telescope/Fermi Gamma-ray Large Area Space Telescope.glb"
+      },
+      "match": {
+        "norad": [
+          33053
+        ],
+        "name": "^(FERMI|GLAST)$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "chandra",
+      "name": "Chandra X-ray Observatory",
+      "family": "science",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/chandra.glb",
+      "lod1": null,
+      "bytes": 349072,
+      "triangles": {
+        "lod0": 30132,
+        "source": 30132,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Chandra X-ray Observatory/Chandra X-ray Observatory.glb"
+      },
+      "match": {
+        "norad": [
+          25867
+        ],
+        "name": "^(CXO|CHANDRA)"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tess",
+      "name": "TESS",
+      "family": "science",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/tess.glb",
+      "lod1": null,
+      "bytes": 234180,
+      "triangles": {
+        "lod0": 18314,
+        "source": 18314,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Transiting Exoplanet Survey Satellite (TESS) (A)/Transiting Exoplanet Survey Satellite (TESS) (A).glb"
+      },
+      "match": {
+        "norad": [
+          43435
+        ],
+        "name": "^TESS$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sdo",
+      "name": "Solar Dynamics Observatory",
+      "family": "science",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/sdo.glb",
+      "lod1": null,
+      "bytes": 371944,
+      "triangles": {
+        "lod0": 56863,
+        "source": 272770,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": null,
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Solar Dynamics Observatory/Solar Dynamics Observatory.glb"
+      },
+      "match": {
+        "norad": [
+          36395
+        ],
+        "name": "^SDO$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cygnss",
+      "name": "CYGNSS observatory",
+      "family": "earth-observation",
+      "accuracy": "exact",
+      "kind": "nasa",
+      "asset": "/models/nasa/cygnss.glb",
+      "lod1": null,
+      "bytes": 137796,
+      "triangles": {
+        "lod0": 7338,
+        "source": 7338,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "The eight CYGNSS observatories are identical.",
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Cyclone Global Navigation Satellite System (CYGNSS)/Cyclone Global Navigation Satellite System (CYGNSS).glb"
+      },
+      "match": {
+        "norad": [
+          41884,
+          41885,
+          41886,
+          41887,
+          41888,
+          41889,
+          41890,
+          41891
+        ],
+        "name": "^CYGFM0[1-8]$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "poes",
+      "name": "POES (NOAA polar orbiter)",
+      "family": "earth-observation",
+      "accuracy": "representative",
+      "kind": "nasa",
+      "asset": "/models/nasa/poes.glb",
+      "lod1": null,
+      "bytes": 2108864,
+      "triangles": {
+        "lod0": 116580,
+        "source": 122917,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "NASA model of the POES series; individual NOAA satellites differ in instruments and details.",
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Polar Operational Environmental Satellite (POES)/Polar Operational Environmental Satellite (POES).glb"
+      },
+      "match": {
+        "norad": [
+          25338,
+          28654,
+          33591
+        ],
+        "name": "^NOAA[ -]?(15|18|19)$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "goes",
+      "name": "GOES (geostationary weather satellite)",
+      "family": "earth-observation",
+      "accuracy": "representative",
+      "kind": "nasa",
+      "asset": "/models/nasa/goes.glb",
+      "lod1": null,
+      "bytes": 418696,
+      "triangles": {
+        "lod0": 40211,
+        "source": 40935,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "NASA model of a GOES spacecraft; the series it depicts is not stated by the source.",
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Geostationary Operational Environmental Satellites/Geostationary Operational Environmental Satellites.glb"
+      },
+      "match": {
+        "norad": [
+          41866,
+          43226,
+          51850,
+          60133
+        ],
+        "name": "^GOES[ -]?1[6-9]$"
+      },
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "ssl-1300",
+      "name": "Geostationary communications satellite (SSL 1300 bus)",
+      "family": "geo-comms",
+      "accuracy": "generic",
+      "kind": "nasa",
+      "asset": "/models/nasa/ssl-1300.glb",
+      "lod1": null,
+      "bytes": 476856,
+      "triangles": {
+        "lod0": 63133,
+        "source": 182319,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "Geometry of a common commercial GEO bus, used for geostationary payloads without a specific model. Not this spacecraft.",
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/Space Systems Loral (SSL-1300)/Space Systems Loral (SSL-1300).glb"
+      },
+      "match": {},
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cubesat-1u",
+      "name": "CubeSat (1U)",
+      "family": "cubesat",
+      "accuracy": "generic",
+      "kind": "nasa",
+      "asset": "/models/nasa/cubesat-1u.glb",
+      "lod1": null,
+      "bytes": 154516,
+      "triangles": {
+        "lod0": 23570,
+        "source": 23570,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "Generic CubeSat geometry, chosen from ESA DISCOS dimensions.",
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/CubeSat - 1 RU Generic/CubeSat - 1 RU Generic.glb"
+      },
+      "match": {},
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cubesat-2u",
+      "name": "CubeSat (2U+)",
+      "family": "cubesat",
+      "accuracy": "generic",
+      "kind": "nasa",
+      "asset": "/models/nasa/cubesat-2u.glb",
+      "lod1": null,
+      "bytes": 230896,
+      "triangles": {
+        "lod0": 36896,
+        "source": 36896,
+        "lod1": null
+      },
+      "arrays": 0,
+      "size_m": null,
+      "size_ref": null,
+      "generation": null,
+      "note": "Generic CubeSat geometry, chosen from ESA DISCOS dimensions.",
+      "references": [],
+      "source": {
+        "name": "NASA 3D Resources",
+        "url": "https://github.com/nasa/NASA-3D-Resources",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "file": "3D Models/CubeSat - 2 RU Generic/CubeSat - 2 RU Generic.glb"
+      },
+      "match": {},
+      "orientation": {
+        "euler_deg": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

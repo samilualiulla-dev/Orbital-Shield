@@ -175,7 +175,11 @@ def characteristics(session: Session, o: SpaceObject, discos_configured: bool) -
     dmeta = dict(external_id=rec.external_id if rec else None, source_time=_iso(rec.source_updated_at) if rec else None,
                  retrieved_at=_iso(rec.retrieved_at) if rec else None)
 
+    id_conflict = bool(rec and (rec.identity or {}).get("status") == "conflict")
+
     def dv(value, note=None):
+        if id_conflict:
+            note = "; ".join(x for x in (note, "identity check failed: COSPAR differs from the catalogue") if x)
         return _val(value, dprov, note=note, **dmeta) if d else None
 
     def sv(value, note=None):

@@ -46,7 +46,7 @@ export function earthTexture(): Promise<THREE.CanvasTexture> {
     };
 
     const landGeo = feature(land, (land.objects as any).land) as any;
-    ctx.fillStyle = '#1c2630';
+    ctx.fillStyle = '#26323b';
     ctx.beginPath();
     for (const f of landGeo.features ?? [landGeo]) {
       const g = f.geometry ?? f;

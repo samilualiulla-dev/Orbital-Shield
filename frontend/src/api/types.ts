@@ -80,3 +80,26 @@ export interface OrbitalEvent {
 }
 
 export interface Job { id: number; kind: string; status: 'queued' | 'running' | 'done' | 'failed'; progress: number; message: string | null; result: Record<string, any> }
+
+// ------------------------------------------------------------ provenance / characteristics
+export interface ProvValue {
+  value: unknown; provider: string; external_id: string | null; source_time: string | null;
+  retrieved_at: string | null; note: string | null;
+}
+export interface ProvField { key: string; label: string; unit: string | null; values: ProvValue[]; status: 'available' | 'unavailable' | 'conflict' }
+export type DiscosState = 'found' | 'not-found' | 'not-synced' | 'not-configured' | 'synthetic';
+export interface Characteristics {
+  norad_id: number;
+  availability: { orbit: boolean; satcat: boolean; discos: DiscosState; element_sets: number; physical: boolean };
+  discos: null | { status: string; external_id: string | null; retrieved_at: string | null; source_updated_at: string | null;
+    identity: { status?: string; cospar_check?: string; catalogue_cospar?: string | null; provider_cospar?: string | null; name_check?: string | null } };
+  groups: { key: string; label: string; fields: ProvField[] }[];
+  conflicts: { group: string; field: string; label: string; values: { value: unknown; provider: string }[] }[];
+  attribution: string[];
+  model_assignment: null | { model_id: string; accuracy: 'exact' | 'representative' | 'generic'; note: string | null; assigned_at: string };
+}
+export interface ProviderStatus {
+  key: string; name: string; state: 'connected' | 'configured' | 'not-configured' | 'error' | 'available';
+  label: string; auth: string; last_success: string | null; last_dataset: string | null; last_error: string | null;
+  next_allowed: string | null; categories: string[]; policy?: string | null; attribution?: string; has_records?: boolean;
+}
