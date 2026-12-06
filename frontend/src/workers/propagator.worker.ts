@@ -38,19 +38,26 @@ self.onmessage = (e: MessageEvent<InitMsg | TickMsg>) => {
   }
   if (msg.type === 'tick') {
     const date = new Date(msg.time);
-    const pos = new Float32Array(sats.length * 3);
+    // Positions in float64 (scene units, 1 = 1000 km) so close-up views keep metre precision;
+    // velocities (km/s, scene axes) drive attitude and smooth interpolation between ticks.
+    const pos = new Float64Array(sats.length * 3);
+    const vel = new Float32Array(sats.length * 3);
     const ok = new Uint8Array(sats.length);
     for (let k = 0; k < sats.length; k++) {
       const s = sats[k];
       if (!s) continue;
       const pv = propagate(s, date);
       const p = pv && (pv as any).position;
-      if (!p || typeof p === 'boolean' || !Number.isFinite(p.x)) continue;
+      const v = pv && (pv as any).velocity;
+      if (!p || typeof p === 'boolean' || !Number.isFinite(p.x) || !v || !Number.isFinite(v.x)) continue;
       pos[k * 3] = p.x / 1000;
       pos[k * 3 + 1] = p.z / 1000;
       pos[k * 3 + 2] = -p.y / 1000;
+      vel[k * 3] = v.x;
+      vel[k * 3 + 1] = v.z;
+      vel[k * 3 + 2] = -v.y;
       ok[k] = 1;
     }
-    (self as unknown as Worker).postMessage({ type: 'positions', id: msg.id, time: msg.time, pos, ok }, [pos.buffer, ok.buffer]);
+    (self as unknown as Worker).postMessage({ type: 'positions', id: msg.id, time: msg.time, pos, vel, ok }, [pos.buffer, vel.buffer, ok.buffer]);
   }
 };

@@ -163,16 +163,18 @@ def store_satcat(session: Session, text: str, source: str) -> tuple[int, int, li
             updated += 1
         if o.is_synthetic:
             continue
+        # A newer record updates a field only when it carries a value: an empty field in one
+        # download never erases a value another download provided.
         o.name = r.name or o.name
         o.intl_designator = r.intl_designator or o.intl_designator
-        o.object_type = r.object_type
-        o.ops_status = r.ops_status
-        o.owner = r.owner
-        o.launch_date = r.launch_date
-        o.launch_site = r.launch_site
-        o.decay_date = r.decay_date
-        o.rcs_m2 = r.rcs_m2
-        o.rcs_size = r.rcs_size
+        o.object_type = r.object_type or o.object_type
+        o.ops_status = r.ops_status or o.ops_status
+        o.owner = r.owner or o.owner
+        o.launch_date = r.launch_date or o.launch_date
+        o.launch_site = r.launch_site or o.launch_site
+        o.decay_date = r.decay_date or o.decay_date
+        o.rcs_m2 = r.rcs_m2 if r.rcs_m2 is not None else o.rcs_m2
+        o.rcs_size = r.rcs_size or o.rcs_size
         o.satcat_source = source
         o.satcat_updated_at = now
     return created, updated, problems

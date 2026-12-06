@@ -316,7 +316,13 @@ async function processNasa(def, rel, target, maxError = 0.004) {
   const wrap = doc.createNode('normalise').setScale([1 / maxDim, 1 / maxDim, 1 / maxDim])
     .setTranslation(ctr.map((c) => -c / maxDim));
   for (const child of scene.listChildren()) { scene.removeChild(child); wrap.addChild(child); }
-  scene.addChild(wrap);
+  const euler = rel === def.file ? def.euler_deg : def.far_euler_deg;
+  if (euler && euler.some((v) => v)) {
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...euler.map((d) => (d * Math.PI) / 180), 'XYZ'));
+    const orient = doc.createNode('orient').setRotation([q.x, q.y, q.z, q.w]);
+    orient.addChild(wrap);
+    scene.addChild(orient);
+  } else scene.addChild(wrap);
   const ratio = Math.min(1, target / tris);
   const steps = [dedup(), prune(), weld()];
   if (ratio < 0.98) steps.push(simplify({ simplifier: MeshoptSimplifier, ratio, error: maxError, lockBorder: false }));
@@ -391,7 +397,7 @@ for (const def of NASA_MODELS) {
       lod1: info.trisFar ?? prev?.triangles?.lod1 ?? null },
     arrays: 0, size_m: def.size_m ?? null, size_ref: def.size_ref ?? null, generation: def.generation ?? null,
     note: def.note ?? null, references: [],
-    source: { ...def.source, file: `3D Models/${def.file}` }, match: def.match, orientation: { euler_deg: [0, 0, 0] },
+    source: { ...def.source, file: `3D Models/${def.file}` }, match: def.match, orientation: { euler_deg: def.euler_deg ?? [0, 0, 0], applied: 'baked into the asset' },
   });
 }
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

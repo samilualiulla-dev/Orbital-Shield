@@ -72,15 +72,15 @@ export default function ModelLibrary() {
             ))}
           </div>
           <div className="table-wrap" style={{ maxHeight: 640 }}>
-            <table className="table table--nowrap">
-              <thead><tr><th>Model</th><th>Accuracy</th><th>Source</th><th className="r">Size</th></tr></thead>
+            <table className="table">
+              <thead><tr><th>Model</th><th>Accuracy</th><th>Source</th><th className="r">File</th></tr></thead>
               <tbody>
                 {models.filter((m) => filter === 'all' || m.accuracy === filter).map((m) => (
                   <tr key={m.id} className={`clickable ${m.id === sel.id ? 'selected' : ''}`} onClick={() => setParams({ model: m.id })}>
                     <td>{m.name}</td>
-                    <td><ModelAccuracy accuracy={m.accuracy} /></td>
-                    <td className="muted">{m.kind === 'nasa' ? 'NASA' : 'OrbitalShield'}</td>
-                    <td className="r">{(m.bytes / 1024).toFixed(0)} KB</td>
+                    <td className="nowrap"><ModelAccuracy accuracy={m.accuracy} /></td>
+                    <td className="muted nowrap">{m.kind === 'nasa' ? 'NASA' : 'Procedural'}</td>
+                    <td className="r nowrap">{(m.bytes / 1024).toFixed(0)} KB</td>
                   </tr>
                 ))}
               </tbody>

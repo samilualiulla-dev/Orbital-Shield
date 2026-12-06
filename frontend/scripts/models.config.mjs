@@ -31,6 +31,9 @@ export const NASA_MODELS = [
     far: 'International Space Station (ISS) (A)/International Space Station (ISS) (A).glb',
     family: 'station', accuracy: 'exact', size_m: 109,
     size_ref: 'NASA: 109 m (truss length)', drop_nodes: ['bendedtru', 'pCylinder'],
+    // Source files use different axes; rotate so the truss is cross-track (+Z) and the pressurised
+    // modules lie along the velocity vector (+X), as in the station's usual flight attitude.
+    euler_deg: [0, 0, -90], far_euler_deg: [0, 90, 0],
     note: 'Station configuration as modelled by NASA; modules added later may be missing. Detached parts stored 30 m away from the station in the source file were removed.',
     match: { norad: [25544], name: '^ISS( \\(ZARYA\\))?$' } },
   { id: 'hubble', name: 'Hubble Space Telescope', file: 'Hubble Space Telescope (A)/Hubble Space Telescope (A).glb',
@@ -92,24 +95,24 @@ export const NASA_MODELS = [
 ].map((m) => ({ source: NASA, ...m }));
 
 export const PROCEDURAL_MODELS = [
-  { id: 'starlink', name: 'Starlink (flat-panel bus, single solar array)', builder: 'starlink', family: 'starlink',
+  { id: 'starlink', name: 'Starlink satellite (flat-panel bus, single solar array)', builder: 'starlink', family: 'starlink',
     accuracy: 'representative', generation: 'not identified',
     note: 'Representative of the Starlink v1.x configuration: flat chassis with phased-array antennas facing Earth and a single solar array. Starlink generations differ (V2 Mini has two arrays); the generation of a catalogue object is not verified.',
     references: ['eoPortal, Starlink Satellite Constellation (flat-panel design, single solar array)',
       'Krebs (2023) via arXiv:2403.05150 — bus ~1.5 × 3 m, single array'],
     size_m: 8.5, size_ref: 'approx.; published span ~9 m', match: { groups: ['starlink'], name: '^STARLINK' } },
-  { id: 'oneweb', name: 'OneWeb (Gen 1)', builder: 'oneweb', family: 'oneweb', accuracy: 'representative',
+  { id: 'oneweb', name: 'OneWeb satellite (modelled on first-generation proportions)', builder: 'oneweb', family: 'oneweb', accuracy: 'representative',
     generation: 'not identified (proportions approximate the first-generation satellites)',
     note: 'Compact ~150 kg bus with two solar wings and Ku-band antennas facing Earth. Proportions approximated from published imagery.',
     references: ['Airbus / OneWeb Satellites: ~150 kg satellites, 1,200 km near-polar orbit'],
     size_m: 5.0, size_ref: 'approximate', match: { groups: ['oneweb'], name: '^ONEWEB' } },
-  { id: 'gps', name: 'GPS navigation satellite (Block III proportions)', builder: 'gps', family: 'gps', accuracy: 'representative',
+  { id: 'gps', name: 'GPS satellite (modelled on Block III proportions)', builder: 'gps', family: 'gps', accuracy: 'representative',
     generation: 'not identified (GPS IIR, IIR-M, IIF and III are in service)',
     note: 'Body proportions from the GPS III fact sheet, Earth-facing L-band antenna array, two solar wings. Older blocks look different.',
     references: ['US Space Force GPS III fact sheet: 97 in wide × 70 in deep × 134 in high',
       'Air & Space Forces Magazine: GPS IIF span incl. solar panels 43.1 ft'],
     size_m: 13.0, size_ref: 'approximate span', match: { groups: ['gps-ops'], name: '^(NAVSTAR|GPS )' } },
-  { id: 'galileo', name: 'Galileo (FOC)', builder: 'galileo', family: 'galileo', accuracy: 'representative',
+  { id: 'galileo', name: 'Galileo satellite (modelled on FOC proportions)', builder: 'galileo', family: 'galileo', accuracy: 'representative',
     generation: 'not identified (model uses FOC proportions; IOV satellites differ slightly)',
     note: 'Body 2.5 × 1.2 × 1.1 m, 1.4 m L-band antenna facing Earth, two 1 × 5 m solar wings (14.67 m span).',
     references: ['ESA, Galileo facts and figures', 'OHB System, Galileo FOC satellites data sheet'],

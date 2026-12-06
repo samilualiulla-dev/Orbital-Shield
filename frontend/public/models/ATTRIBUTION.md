@@ -47,10 +47,10 @@ Built from code in this repository from public descriptions; part of OrbitalShie
 
 | Model | Accuracy | Generation | References |
 |---|---|---|---|
-| Starlink (flat-panel bus, single solar array) | representative | not identified | eoPortal, Starlink Satellite Constellation (flat-panel design, single solar array); Krebs (2023) via arXiv:2403.05150 — bus ~1.5 × 3 m, single array |
-| OneWeb (Gen 1) | representative | not identified (proportions approximate the first-generation satellites) | Airbus / OneWeb Satellites: ~150 kg satellites, 1,200 km near-polar orbit |
-| GPS navigation satellite (Block III proportions) | representative | not identified (GPS IIR, IIR-M, IIF and III are in service) | US Space Force GPS III fact sheet: 97 in wide × 70 in deep × 134 in high; Air & Space Forces Magazine: GPS IIF span incl. solar panels 43.1 ft |
-| Galileo (FOC) | representative | not identified (model uses FOC proportions; IOV satellites differ slightly) | ESA, Galileo facts and figures; OHB System, Galileo FOC satellites data sheet |
+| Starlink satellite (flat-panel bus, single solar array) | representative | not identified | eoPortal, Starlink Satellite Constellation (flat-panel design, single solar array); Krebs (2023) via arXiv:2403.05150 — bus ~1.5 × 3 m, single array |
+| OneWeb satellite (modelled on first-generation proportions) | representative | not identified (proportions approximate the first-generation satellites) | Airbus / OneWeb Satellites: ~150 kg satellites, 1,200 km near-polar orbit |
+| GPS satellite (modelled on Block III proportions) | representative | not identified (GPS IIR, IIR-M, IIF and III are in service) | US Space Force GPS III fact sheet: 97 in wide × 70 in deep × 134 in high; Air & Space Forces Magazine: GPS IIF span incl. solar panels 43.1 ft |
+| Galileo satellite (modelled on FOC proportions) | representative | not identified (model uses FOC proportions; IOV satellites differ slightly) | ESA, Galileo facts and figures; OHB System, Galileo FOC satellites data sheet |
 | Navigation satellite (generic) | generic |  |  |
 | Satellite (generic) | generic |  |  |
 | Rocket body (generic upper stage) | generic |  |  |

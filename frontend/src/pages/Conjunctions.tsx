@@ -115,7 +115,7 @@ export default function Conjunctions() {
     { key: 'speed', header: 'Rel. velocity', align: 'right', sortable: true, render: (e) => fmtSpeed(e.relative_speed_km_s) },
     { key: 'pc', header: 'Pc', render: (e) => <PcStatus pc={e.pc} status={e.pc_status} note={e.pc_note} /> },
     { key: 'conf', header: 'Data confidence', render: (e) => <span className={`badge ${e.data_confidence === 'nominal' ? 'badge--good' : e.data_confidence === 'degrading' ? 'badge--warning' : 'badge--serious'}`}>{e.data_confidence}</span> },
-    { key: 'src', header: 'Source', render: (e) => <span className="faint">{e.origin === 'cdm-upload' ? 'CDM import' : `run #${e.run_id}`}</span> },
+    { key: 'src', header: 'Source', render: (e) => <span className="faint">{e.origin === 'cdm-upload' ? 'CDM import' : e.origin === 'cdm-public' ? 'Space-Track CDM' : `run #${e.run_id}`}</span> },
   ];
   const run = q.data?.run;
   return (
@@ -173,6 +173,17 @@ export default function Conjunctions() {
           ) : (
             <>
               <DataTable columns={cols} rows={q.data.items} rowKey={(e) => e.id} onRowClick={(e) => nav(`/conjunctions/${e.id}`)}
+                card={(e) => (
+                  <Link to={`/conjunctions/${e.id}`} className="m-card">
+                    <div className="m-card__top"><TierBadge tier={e.screening_tier} /><span className="mono faint">{fmtUTC(e.tca)}</span></div>
+                    <div className="m-card__title">{e.primary.name ?? e.primary.norad_id} <span className="faint">×</span> {e.secondary.name ?? e.secondary.norad_id}</div>
+                    <div className="m-card__meta">
+                      <span className="nowrap">Miss {fmtKm(e.miss_distance_km)}</span><span className="nowrap">{fmtSpeed(e.relative_speed_km_s)}</span>
+                      <span className="faint nowrap">{fmtRelative(e.tca)}</span>
+                    </div>
+                    <PcStatus pc={e.pc} status={e.pc_status} note={e.pc_note} />
+                  </Link>
+                )}
                 sort={{ key: sort, dir: sort === 'speed' ? 'desc' : 'asc' }} onSort={(k) => set('sort', k)} caption="Close approaches" />
               <div className="pager">
                 <span>{fmtInt(q.data.total)} events</span>

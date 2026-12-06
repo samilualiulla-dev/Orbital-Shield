@@ -18,14 +18,14 @@
   --divider: #252f37;
 
   /* text */
-  --text-1: #e0e5e9;        /* 12.6:1 on surface */
+  --text-1: #e0e5e9;        /* 12.4:1 on surface */
   --text-2: #a8b2bb;        /* 7.3:1 */
   --text-3: #84909a;        /* 4.8:1 — labels, meta */
 
   /* accent */
   --accent: #8298a9;
   --accent-hover: #97abbb;
-  --accent-ink: #11171c;    /* text on accent fill, 6.2:1 */
+  --accent-ink: #11171c;    /* text on accent fill, 6.0:1 */
   --accent-soft: rgba(130, 152, 169, 0.14);
   --accent-ring: rgba(130, 152, 169, 0.4);
 

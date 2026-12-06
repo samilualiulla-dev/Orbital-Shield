@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-06T16:35:40.804Z",
+  "generated_at": "2026-12-06T17:10:09.547Z",
   "frame": "+X along-track, +Y zenith, -Y nadir, +Z cross-track; geometry normalised to a largest dimension of 1",
   "accuracy_levels": {
     "exact": "Verified model of the identified spacecraft (or of an identical spacecraft series).",
@@ -10,7 +10,7 @@
   "models": [
     {
       "id": "starlink",
-      "name": "Starlink (flat-panel bus, single solar array)",
+      "name": "Starlink satellite (flat-panel bus, single solar array)",
       "family": "starlink",
       "accuracy": "representative",
       "kind": "procedural",
@@ -33,7 +33,7 @@
       "note": "Representative of the Starlink v1.x configuration: flat chassis with phased-array antennas facing Earth and a single solar array. Starlink generations differ (V2 Mini has two arrays); the generation of a catalogue object is not verified.",
       "references": [
         "eoPortal, Starlink Satellite Constellation (flat-panel design, single solar array)",
-        "Krebs (2023) via arXiv:2403.05150 — bus ~1.5 × 3 m, single array"
+        "Krebs (2023) via arXiv:2403.05150 \u2014 bus ~1.5 \u00d7 3 m, single array"
       ],
       "source": {
         "name": "OrbitalShield (procedural geometry)",
@@ -56,7 +56,7 @@
     },
     {
       "id": "oneweb",
-      "name": "OneWeb (Gen 1)",
+      "name": "OneWeb satellite (modelled on first-generation proportions)",
       "family": "oneweb",
       "accuracy": "representative",
       "kind": "procedural",
@@ -101,7 +101,7 @@
     },
     {
       "id": "gps",
-      "name": "GPS navigation satellite (Block III proportions)",
+      "name": "GPS satellite (modelled on Block III proportions)",
       "family": "gps",
       "accuracy": "representative",
       "kind": "procedural",
@@ -123,7 +123,7 @@
       "generation": "not identified (GPS IIR, IIR-M, IIF and III are in service)",
       "note": "Body proportions from the GPS III fact sheet, Earth-facing L-band antenna array, two solar wings. Older blocks look different.",
       "references": [
-        "US Space Force GPS III fact sheet: 97 in wide × 70 in deep × 134 in high",
+        "US Space Force GPS III fact sheet: 97 in wide \u00d7 70 in deep \u00d7 134 in high",
         "Air & Space Forces Magazine: GPS IIF span incl. solar panels 43.1 ft"
       ],
       "source": {
@@ -147,7 +147,7 @@
     },
     {
       "id": "galileo",
-      "name": "Galileo (FOC)",
+      "name": "Galileo satellite (modelled on FOC proportions)",
       "family": "galileo",
       "accuracy": "representative",
       "kind": "procedural",
@@ -167,7 +167,7 @@
       "size_m": 14.67,
       "size_ref": "ESA: 14.67 m span (FOC)",
       "generation": "not identified (model uses FOC proportions; IOV satellites differ slightly)",
-      "note": "Body 2.5 × 1.2 × 1.1 m, 1.4 m L-band antenna facing Earth, two 1 × 5 m solar wings (14.67 m span).",
+      "note": "Body 2.5 \u00d7 1.2 \u00d7 1.1 m, 1.4 m L-band antenna facing Earth, two 1 \u00d7 5 m solar wings (14.67 m span).",
       "references": [
         "ESA, Galileo facts and figures",
         "OHB System, Galileo FOC satellites data sheet"
@@ -394,7 +394,7 @@
       "kind": "nasa",
       "asset": "/models/nasa/iss.glb",
       "lod1": "/models/nasa/iss.lod1.glb",
-      "bytes": 671744,
+      "bytes": 671924,
       "triangles": {
         "lod0": 89975,
         "source": 174440,
@@ -409,7 +409,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/International Space Station (ISS) (B)/International Space Station (ISS) (B).glb"
       },
       "match": {
@@ -422,8 +422,9 @@
         "euler_deg": [
           0,
           0,
-          0
-        ]
+          -90
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -449,7 +450,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Hubble Space Telescope (A)/Hubble Space Telescope (A).glb"
       },
       "match": {
@@ -463,7 +464,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -489,7 +491,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Landsat 8/Landsat 8.glb"
       },
       "match": {
@@ -503,7 +505,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -529,7 +532,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Landsat 7/Landsat 7.glb"
       },
       "match": {
@@ -543,7 +546,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -569,7 +573,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Aqua (A)/Aqua (A).glb"
       },
       "match": {
@@ -583,7 +587,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -609,7 +614,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Aura (A)/Aura (A).glb"
       },
       "match": {
@@ -623,7 +628,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -649,7 +655,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Suomi National Polar-orbiting Partnership (Suomi NPP)/Suomi National Polar-orbiting Partnership (Suomi NPP).glb"
       },
       "match": {
@@ -663,7 +669,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -689,7 +696,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Global Precipitation Measurement/Global Precipitation Measurement.glb"
       },
       "match": {
@@ -703,7 +710,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -729,7 +737,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Ice, Clouds, and Land Elevation Satellite-2 (ICESat-2) (A)/Ice, Clouds, and Land Elevation Satellite-2 (ICESat-2) (A).glb"
       },
       "match": {
@@ -743,7 +751,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -769,7 +778,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Orbiting Carbon Observatory (OCO) 2/Orbiting Carbon Observatory (OCO) 2.glb"
       },
       "match": {
@@ -783,7 +792,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -809,7 +819,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Cloud-Aerosol Lidar and Infrared Pathfinder Satellite (CALIPSO)/Cloud-Aerosol Lidar and Infrared Pathfinder Satellite (CALIPSO).glb"
       },
       "match": {
@@ -823,7 +833,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -849,7 +860,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/CloudSat (A)/CloudSat (A).glb"
       },
       "match": {
@@ -863,7 +874,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -889,7 +901,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Jason Continuity of Service (Sentinel-6)/Jason Continuity of Service (Sentinel-6).glb"
       },
       "match": {
@@ -903,7 +915,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -929,7 +942,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Ocean Surface Topography Mission (OSTM Jason-2)/Ocean Surface Topography Mission (OSTM Jason-2).glb"
       },
       "match": {
@@ -943,7 +956,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -969,7 +983,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Swift/Swift.glb"
       },
       "match": {
@@ -983,7 +997,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1009,7 +1024,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Fermi Gamma-ray Large Area Space Telescope/Fermi Gamma-ray Large Area Space Telescope.glb"
       },
       "match": {
@@ -1023,7 +1038,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1049,7 +1065,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Chandra X-ray Observatory/Chandra X-ray Observatory.glb"
       },
       "match": {
@@ -1063,7 +1079,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1089,7 +1106,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Transiting Exoplanet Survey Satellite (TESS) (A)/Transiting Exoplanet Survey Satellite (TESS) (A).glb"
       },
       "match": {
@@ -1103,7 +1120,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1129,7 +1147,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Solar Dynamics Observatory/Solar Dynamics Observatory.glb"
       },
       "match": {
@@ -1143,7 +1161,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1169,7 +1188,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Cyclone Global Navigation Satellite System (CYGNSS)/Cyclone Global Navigation Satellite System (CYGNSS).glb"
       },
       "match": {
@@ -1190,7 +1209,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1216,7 +1236,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Polar Operational Environmental Satellite (POES)/Polar Operational Environmental Satellite (POES).glb"
       },
       "match": {
@@ -1232,7 +1252,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1258,7 +1279,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Geostationary Operational Environmental Satellites/Geostationary Operational Environmental Satellites.glb"
       },
       "match": {
@@ -1275,7 +1296,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1301,7 +1323,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/Space Systems Loral (SSL-1300)/Space Systems Loral (SSL-1300).glb"
       },
       "match": {},
@@ -1310,7 +1332,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1336,7 +1359,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/CubeSat - 1 RU Generic/CubeSat - 1 RU Generic.glb"
       },
       "match": {},
@@ -1345,7 +1368,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     },
     {
@@ -1371,7 +1395,7 @@
       "source": {
         "name": "NASA 3D Resources",
         "url": "https://github.com/nasa/NASA-3D-Resources",
-        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply — credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
+        "license": "Free to use without copyright (NASA 3D Resources); NASA media usage guidelines apply \u2014 credit NASA, no endorsement implied. Repository metadata: NASA Open Source Agreement 1.3.",
         "file": "3D Models/CubeSat - 2 RU Generic/CubeSat - 2 RU Generic.glb"
       },
       "match": {},
@@ -1380,7 +1404,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "applied": "baked into the asset"
       }
     }
   ]

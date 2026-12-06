@@ -40,7 +40,15 @@
 | `POST /sim/compare`, `/sim/maneuver`, `/sim/relative` | Simulation Lab |
 | `POST /ai/ask` | `{"question": "…", "history": [...], "context": {...}}` |
 | `POST /reports`, `GET /reports/{id}/pdf`, `/csv` | отчёты |
-| `GET /sources`, `POST /sources/celestrak/update`, `/spacetrack/update`, `/upload`, `POST/DELETE /sources/demo` | данные |
+| `GET /sources`, `POST /sources/celestrak/update`, `/upload`, `POST/DELETE /sources/demo` | данные |
+| `POST /sources/spacetrack/update` | `{"what": ["gp", "satcat", "tip", "cdm_public"]}` (по умолчанию gp, satcat, tip) |
+| `GET /providers` | состояние каждого провайдера: доступ, последняя успешная синхронизация, последняя ошибка, следующий разрешённый запрос |
+| `POST /sources/discos/sync` | `{"scope": "missing" \| "stale" \| "payloads" \| "object", "norad_ids": [...], "limit": N}`, фоновая задача; 409, если токен не задан |
+| `GET /sources/discos/syncs` | журнал синхронизаций ESA DISCOS |
+| `GET /objects/{norad}/characteristics` | идентификация, классификация, физические характеристики, миссия, орбита; у каждого значения провайдер, внешний ID, время источника и время получения; расхождения и атрибуция |
+| `POST /objects/{norad}/discos/refresh` | один запрос к DISCOS для объекта (409 для синтетических объектов) |
+| `PUT /objects/{norad}/model-assignment`, `DELETE …` | `{"model_id": "goes", "accuracy": "representative", "note": "…"}` — ручное назначение 3D-модели аналитиком |
+| `GET /visual/catalog` | строки для 3D-вида: элементы OMM, категория, тип, группы, размер DISCOS, форма, назначенная модель, признак синтетики, COSPAR |
 | `GET /jobs/{id}` | прогресс фоновой задачи |
 | `GET /settings`, `PUT /settings/{key}` | пороги анализа |
 

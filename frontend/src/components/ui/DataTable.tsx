@@ -9,7 +9,7 @@ export interface Column<T> {
   width?: number | string;
 }
 
-export function DataTable<T>({ columns, rows, rowKey, onRowClick, sort, onSort, selectedKey, caption, maxHeight }: {
+export function DataTable<T>({ columns, rows, rowKey, onRowClick, sort, onSort, selectedKey, caption, maxHeight, card }: {
   columns: Column<T>[];
   rows: T[];
   rowKey: (r: T) => string | number;
@@ -19,9 +19,17 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, sort, onSort, 
   selectedKey?: string | number | null;
   caption?: string;
   maxHeight?: number | string;
+  /** Card layout used instead of the table on narrow screens. */
+  card?: (row: T) => ReactNode;
 }) {
   return (
-    <div className="table-wrap" style={{ maxHeight }}>
+    <>
+    {card && (
+      <ul className="m-cards show-mobile" aria-label={caption}>
+        {rows.map((r) => <li key={rowKey(r)}>{card(r)}</li>)}
+      </ul>
+    )}
+    <div className={`table-wrap ${card ? 'hide-mobile' : ''}`} style={{ maxHeight }}>
       <table className="table table--nowrap">
         {caption && <caption className="visually-hidden">{caption}</caption>}
         <thead>
@@ -54,5 +62,6 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, sort, onSort, 
         </tbody>
       </table>
     </div>
+    </>
   );
 }

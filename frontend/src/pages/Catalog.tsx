@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { qs } from '@/api/client';
 import { useApi } from '@/api/hooks';
 import type { ObjectSummary } from '@/api/types';
@@ -73,6 +73,17 @@ export default function Catalog() {
         ) : (
           <>
             <DataTable columns={cols} rows={res.data.items} rowKey={(o) => o.norad_id} onRowClick={(o) => nav(`/objects/${o.norad_id}`)}
+              card={(o) => (
+                <Link to={`/objects/${o.norad_id}`} className="m-card">
+                  <div className="m-card__top"><span className="mono">{o.norad_id}</span><CategoryDot category={o.category} /></div>
+                  <div className="m-card__title">{o.name ?? 'Unnamed object'}</div>
+                  <div className="m-card__meta">
+                    <span>{o.regime ?? '—'}</span><span className="nowrap">{fmtInt(o.perigee_km)} × {fmtInt(o.apogee_km)} km</span>
+                    <span className="nowrap">{fmtNum(o.inclination, 1)}°</span><span className="faint nowrap">{fmtRelative(o.latest_epoch)}</span>
+                  </div>
+                  <QualityBadges labels={o.quality} only={['fresh', 'aging', 'outdated', 'synthetic']} />
+                </Link>
+              )}
               sort={{ key: sort, dir: order }} onSort={(k) => { const p = new URLSearchParams(params); p.set('sort', k); p.set('order', sort === k && order === 'asc' ? 'desc' : 'asc'); p.delete('page'); setParams(p, { replace: true }); }} caption="Catalogue objects" />
             <div className="pager">
               <span>{fmtInt(res.data.total)} objects</span>

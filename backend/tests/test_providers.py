@@ -223,3 +223,26 @@ def test_cdm_public_geometry_is_labelled(catalogue):
         assert ev.miss_distance_km == pytest.approx(0.85) and ev.pc == pytest.approx(1.2e-4)
         assert ev.pc_status == "reported" and "SGP4" in ev.details["geometry_source"]
         assert ev.risk_class is None and ev.risk_score is None and ev.explanation is None
+
+
+def test_identity_conflict_flags_physical_values(catalogue, monkeypatch):
+    monkeypatch.setattr(get_settings(), "discos_token", "x")
+    fake = FakeDiscos([(200, {"data": [iss_resource(cospar="1998-099A")], "included": INCLUDED}, None)])
+    with session_scope() as s:
+        discos_sync.sync(s, "object", [25544], client=make_client(fake))
+        c = reconcile.characteristics(s, s.get(SpaceObject, 25544), True)
+    mass = {f["key"]: f for f in c["groups"][2]["fields"]}["mass_kg"]["values"][0]
+    assert "identity check failed" in (mass["note"] or "")
+
+
+def test_satcat_update_never_erases_values_with_empty_fields(db):
+    first = "NORAD_CAT_ID,OBJECT_NAME,OBJECT_ID,OBJECT_TYPE,OWNER,LAUNCH_DATE,RCS\n25544,ISS (ZARYA),1998-067A,PAY,ISS,1998-11-20,399.05\n"
+    later = "NORAD_CAT_ID,OBJECT_NAME,OBJECT_ID,OBJECT_TYPE,OWNER,LAUNCH_DATE,RCS\n25544,ISS (ZARYA),1998-067A,PAY,,,\n"
+    with session_scope() as s:
+        pipeline.store_satcat(s, first, "celestrak-satcat")
+    with session_scope() as s:
+        pipeline.store_satcat(s, later, "spacetrack-satcat")
+    with session_scope() as s:
+        o = s.get(SpaceObject, 25544)
+        assert o.owner == "ISS" and o.launch_date == "1998-11-20" and o.rcs_m2 == pytest.approx(399.05)
+        assert o.satcat_source == "spacetrack-satcat"

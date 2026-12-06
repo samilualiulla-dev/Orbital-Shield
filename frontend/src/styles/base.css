@@ -36,3 +36,10 @@ kbd { display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Mobile: body text at 14–16 px; captions may stay smaller. */
+@media (max-width: 720px) {
+  body { font-size: 15px; }
+  .kv, .prov-list, .table, .chip, .layer, .provider__kv, .event-list, .source-status, .seg__opt, .btn, .input, .select { font-size: var(--fs-14); }
+  .muted { font-size: max(1em, var(--fs-14)); }
+}

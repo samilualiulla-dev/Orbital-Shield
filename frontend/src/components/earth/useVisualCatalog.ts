@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useApi } from '@/api/hooks';
-import { toSceneObjects, type VisualCatalog } from './EarthScene';
+import { toSceneObjects, type VisualCatalog } from './sceneData';
 
 export function useVisualCatalog() {
   const q = useApi<VisualCatalog>(['visual-catalog'], '/visual/catalog');

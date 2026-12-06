@@ -89,11 +89,11 @@ export default function ConjunctionDetail() {
     <div className="page">
       <div className="row" style={{ marginBottom: 8 }}><Link to="/conjunctions" className="muted">← All close approaches</Link></div>
       <PageHead title={`${d.primary.name ?? d.primary.norad_id}  ×  ${d.secondary.name ?? d.secondary.norad_id}`}
-        desc={<>Close approach #{d.id} · TCA {fmtUTC(d.tca, true)} UTC ({fmtRelative(d.tca)}). {d.origin === 'cdm-upload' ? 'Imported from a CDM.' : 'Predicted by SGP4 propagation of catalogue element sets.'}</>}
+        desc={<>Close approach #{d.id}, TCA {fmtUTC(d.tca, true)} UTC ({fmtRelative(d.tca)}). {d.origin === 'cdm-upload' ? 'Imported from a CDM.' : d.origin === 'cdm-public' ? 'Reported in a Space-Track public CDM; geometry from SGP4 at the reported TCA.' : 'Predicted by SGP4 propagation of catalogue element sets.'}</>}
         actions={<>
           <TierBadge tier={tier} />
           <Link className="btn" to={`/ai?event=${d.id}`}><Icon name="ai" /> Explain with AI Analyst</Link>
-          <Link className="btn" to={`/orbital-view?select=${d.primary.norad_id}`}><Icon name="globe" /> Show in 3D</Link>
+          <Link className="btn" to={`/orbital-view?conjunction=${d.id}`}><Icon name="globe" /> Show in Orbital View</Link>
         </>} />
 
       <Panel flush>

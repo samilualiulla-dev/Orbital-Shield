@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -17,15 +17,26 @@ function Lights() {
   );
 }
 
+/** Centres the model and moves the camera so the whole model fits the view. */
 function Model({ gltf }: { gltf: GLTF }) {
+  const { camera } = useThree();
   const obj = useMemo(() => {
     const s = gltf.scene.clone(true);
-    s.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; }
-    });
-    return s;
+    const box = new THREE.Box3().setFromObject(s);
+    const c = box.getCenter(new THREE.Vector3());
+    const g = new THREE.Group();
+    s.position.sub(c);
+    g.add(s);
+    g.userData.radius = box.getSize(new THREE.Vector3()).length() / 2;
+    return g;
   }, [gltf]);
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const r = obj.userData.radius || 0.5;
+    const dist = (r / Math.sin(THREE.MathUtils.degToRad(cam.fov) / 2)) * 1.05;
+    cam.position.copy(new THREE.Vector3(1, 0.55, 1.1).normalize().multiplyScalar(dist));
+    cam.lookAt(0, 0, 0);
+  }, [obj, camera]);
   return <primitive object={obj} />;
 }
 
