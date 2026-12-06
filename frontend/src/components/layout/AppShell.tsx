@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useStatus } from '@/api/hooks';
 import { Icon } from '@/components/ui/Icon';
 import { Sidebar } from './Sidebar';
@@ -8,6 +8,10 @@ import { TopBar } from './TopBar';
 export function AppShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const st = useStatus();
+  const main = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  // The content area is the scroll container: start each page at the top.
+  useEffect(() => { main.current?.scrollTo(0, 0); }, [pathname]);
   return (
     <div className="shell">
       <Sidebar open={menu} onNavigate={() => setMenu(false)} />
@@ -26,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <strong>Backend not reachable.</strong> Start it with <code>python -m orbitalshield.cli serve</code> in the backend folder.
           </div>
         )}
-        <main className="shell__content" id="main">{children}</main>
+        <main className="shell__content" id="main" ref={main}>{children}</main>
       </div>
     </div>
   );
