@@ -9,7 +9,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Metric, PageHead, Panel, Provenance } from '@/components/ui/Panel';
 import { ErrorState, Loading } from '@/components/ui/States';
 import { PAIR, TIER } from '@/lib/colors';
-import { fmtKm, fmtNum, fmtPc, fmtRelative, fmtUTC } from '@/lib/format';
+import { fmtKm, fmtNum, fmtPc, fmtRelative, fmtUTC, fmtSpeed } from '@/lib/format';
 
 interface Detail extends ConjunctionEvent {
   details: { state_teme?: { r1: number[]; v1: number[]; r2: number[]; v2: number[] }; propagation_span_days?: { primary: number; secondary: number };
@@ -52,6 +52,9 @@ function Geometry({ d }: { d: Detail }) {
 }
 
 function RicBar({ ric }: { ric: Detail['ric_km'] }) {
+  if (ric.radial === null || ric.in_track === null || ric.cross_track === null) {
+    return <p className="muted">Unavailable: the source provided no state vectors for this event.</p>;
+  }
   const max = Math.max(0.001, Math.abs(ric.radial), Math.abs(ric.in_track), Math.abs(ric.cross_track));
   const rows: [string, number][] = [['Radial', ric.radial], ['In-track', ric.in_track], ['Cross-track', ric.cross_track]];
   return (
@@ -97,7 +100,7 @@ export default function ConjunctionDetail() {
         <div className="metrics">
           <Metric label="Time of closest approach" value={`${fmtUTC(d.tca, true).slice(11)} UTC`} note={`${fmtUTC(d.tca).slice(0, 10)}, ${fmtRelative(d.tca)}`} />
           <Metric label="Minimum separation" value={fmtKm(d.miss_distance_km)} note="miss distance at TCA" />
-          <Metric label="Relative velocity" value={`${d.relative_speed_km_s.toFixed(3)} km/s`} />
+          <Metric label="Relative velocity" value={fmtSpeed(d.relative_speed_km_s, 3)} />
           <Metric label="Screening tier" value={<span style={{ color: TIER[tier].color }}>{tier}</span>} note={TIER[tier].desc} />
           <Metric label="Probability of collision" value={d.pc_status === 'unavailable' ? <span className="muted" style={{ fontSize: 'var(--fs-16)' }}>unavailable</span> : fmtPc(d.pc)}
             note={d.pc_status === 'experimental' ? 'experimental estimate' : d.pc_status === 'computed' ? 'from CDM covariance' : d.pc_status === 'reported' ? 'as reported in CDM' : 'insufficient uncertainty data'} />

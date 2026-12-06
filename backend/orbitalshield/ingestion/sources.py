@@ -141,7 +141,10 @@ SPACETRACK_QUERIES = {
     # On-orbit catalogue, element sets newer than 30 days (Space-Track's recommended full-catalogue query).
     "gp": dict(cls="gp", kwargs=dict(decay_date="null-val", epoch=">now-30", orderby="norad_cat_id", format="json")),
     "satcat": dict(cls="satcat", kwargs=dict(current="Y", orderby="norad_cat_id", format="json")),
+    # Tracking and Impact Prediction messages (official re-entry predictions), newest first.
     "tip": dict(cls="tip", kwargs=dict(orderby="msg_epoch desc", limit=300, format="json")),
+    # Public conjunction data messages (summary: TCA, minimum range, Pc as reported by 18th/19th SDS).
+    "cdm_public": dict(cls="cdm_public", kwargs=dict(tca=">now", orderby="tca asc", limit=1000, format="json")),
 }
 
 

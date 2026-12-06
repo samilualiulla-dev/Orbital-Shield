@@ -298,3 +298,58 @@ class Report(Base):
     period_start: Mapped[datetime] = mapped_column(UTCDateTime)
     period_end: Mapped[datetime] = mapped_column(UTCDateTime)
     content: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class ProviderRecord(Base):
+    """What one external provider says about one catalogued object (e.g. ESA DISCOS).
+
+    Kept separate from SpaceObject so that no provider can overwrite another's
+    values: the object profile shows every source side by side with its
+    provenance and flags disagreements instead of silently picking one.
+    """
+    __tablename__ = "provider_records"
+    __table_args__ = (UniqueConstraint("provider", "norad_id", name="uq_provider_norad"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    provider: Mapped[str] = mapped_column(String(32), index=True)          # esa-discos
+    norad_id: Mapped[int] = mapped_column(Integer, index=True)
+    status: Mapped[str] = mapped_column(String(16), default="found")       # found | not-found
+    external_id: Mapped[str | None] = mapped_column(String(64))           # provider's own record id
+    cospar_id: Mapped[str | None] = mapped_column(String(16))
+    name: Mapped[str | None] = mapped_column(String(128))
+    attributes: Mapped[dict] = mapped_column(JSON, default=dict)           # normalised values + units
+    raw: Mapped[dict] = mapped_column(JSON, default=dict)                  # provider attributes as received
+    identity: Mapped[dict] = mapped_column(JSON, default=dict)             # how the record was matched
+    source_updated_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    retrieved_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
+
+
+class ProviderSync(Base):
+    """One synchronisation attempt with an external provider (request log)."""
+    __tablename__ = "provider_syncs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    provider: Mapped[str] = mapped_column(String(32), index=True)
+    scope: Mapped[str] = mapped_column(String(64))
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    status: Mapped[str] = mapped_column(String(16), default="running")     # ok | partial | failed | skipped | running
+    requests: Mapped[int] = mapped_column(Integer, default=0)
+    successful_requests: Mapped[int] = mapped_column(Integer, default=0)
+    requested_objects: Mapped[int] = mapped_column(Integer, default=0)
+    found: Mapped[int] = mapped_column(Integer, default=0)
+    not_found: Mapped[int] = mapped_column(Integer, default=0)
+    http_status: Mapped[int | None] = mapped_column(Integer)
+    rate_limited: Mapped[bool] = mapped_column(Boolean, default=False)
+    message: Mapped[str | None] = mapped_column(Text)
+
+
+class ModelAssignment(Base):
+    """Analyst-verified mapping of an object to a 3D model (overrides automatic matching)."""
+    __tablename__ = "model_assignments"
+
+    norad_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    model_id: Mapped[str] = mapped_column(String(64))
+    accuracy: Mapped[str] = mapped_column(String(16))                      # exact | representative | generic
+    note: Mapped[str | None] = mapped_column(Text)
+    assigned_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)

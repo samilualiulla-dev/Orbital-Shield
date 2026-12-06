@@ -80,7 +80,8 @@ def build_report(session: Session, start: datetime, end: datetime) -> dict:
             "events": [{"id": e.id, "primary": e.primary_id, "primary_name": names.get(e.primary_id),
                         "secondary": e.secondary_id, "secondary_name": names.get(e.secondary_id),
                         "tca": e.tca.isoformat(), "miss_km": round(e.miss_distance_km, 4),
-                        "rel_speed_km_s": round(e.relative_speed_km_s, 3), "tier": e.screening_tier,
+                        "rel_speed_km_s": (None if "relative_speed" in ((e.details or {}).get("unavailable") or [])
+                                           else round(e.relative_speed_km_s, 3)), "tier": e.screening_tier,
                         "pc": e.pc, "pc_status": e.pc_status} for e in conj[:60]],
         },
         "orbital_events": [{"id": e.id, "kind": e.kind, "norad_id": e.norad_id, "name": names.get(e.norad_id),
@@ -94,7 +95,25 @@ def build_report(session: Session, start: datetime, end: datetime) -> dict:
                          "median_age_days": (sorted(ages)[len(ages) // 2] if ages else None)},
         "limitations": LIMITATIONS + (["THIS REPORT USES SYNTHETIC DEMONSTRATION DATA — NOT REAL SPACE OBJECTS."]
                                       if mode["mode"] == "demo" else []),
+        "attribution": attribution(session),
     }
+
+
+def attribution(session: Session) -> list[str]:
+    """Credit lines for every external provider whose data is in the database."""
+    from ..ingestion import discos
+    from ..models import ProviderRecord
+    used = {r for (r,) in session.execute(select(IngestionRun.source).where(IngestionRun.status == "ok").distinct())}
+    lines = []
+    if "celestrak" in used:
+        lines.append("Orbital elements, SATCAT and EOP: CelesTrak (https://celestrak.org).")
+    if "spacetrack" in used:
+        lines.append("Orbital elements and messages: Space-Track.org (18th/19th Space Defense Squadron).")
+    n = session.scalar(select(func.count(ProviderRecord.id)).where(ProviderRecord.provider == discos.PROVIDER,
+                                                                   ProviderRecord.status == "found")) or 0
+    if n:
+        lines.append(f"{discos.ATTRIBUTION} Physical characteristics for {n} object(s).")
+    return lines
 
 
 def to_csv(content: dict) -> str:
@@ -117,6 +136,8 @@ def to_csv(content: dict) -> str:
     w.writerow([])
     for lim in content["limitations"]:
         w.writerow(["# limitation", lim])
+    for a in content.get("attribution") or []:
+        w.writerow(["# attribution", a])
     return buf.getvalue()
 
 
@@ -201,5 +222,7 @@ def to_pdf(content: dict) -> bytes:
                            [[s["time"][:16].replace("T", " "), s["source"], s["dataset"], s["status"]]
                             for s in content["sources"][-20:]]))
     story += [Paragraph("Limitations", h2)] + [Paragraph(f"• {lim}", body) for lim in content["limitations"]]
+    if content.get("attribution"):
+        story += [Paragraph("Data attribution", h2)] + [Paragraph(a, body) for a in content["attribution"]]
     doc.build(story)
     return buf.getvalue()

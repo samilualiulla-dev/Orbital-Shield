@@ -19,6 +19,7 @@ from ..core.sgp4_adapter import build_satrec, derived_from_satrec
 from ..core.timeutil import utcnow
 from ..models import (EOPRecord, ElementSet, GroupMembership, IngestionRun, PopulationSnapshot,
                       SpaceObject)
+from .spacetrack_messages import store_cdm_public, store_tip
 from .parsers import OMMRecord, parse_eop_csv, parse_omm_json, parse_satcat, sniff_and_parse
 from .sources import (PolicyBlocked, SourceUnavailable, celestrak_gp_url, describe_http_status, http_get,
                       policy_check, spacetrack_fetch)
@@ -302,7 +303,8 @@ def ingest_celestrak_eop(session: Session) -> IngestionRun:
 
 def ingest_spacetrack(session: Session, what: str = "gp") -> IngestionRun:
     url = f"spacetrack:{what}"
-    min_interval = 3600 if what == "gp" else 24 * 3600
+    # Space-Track guidance: GP at most hourly, SATCAT daily; TIP and public CDMs a few times a day.
+    min_interval = {"gp": 3600, "tip": 3 * 3600, "cdm_public": 3 * 3600}.get(what, 24 * 3600)
     try:
         policy_check(session, "spacetrack", url, min_interval)
     except PolicyBlocked as exc:
@@ -323,6 +325,14 @@ def ingest_spacetrack(session: Session, what: str = "gp") -> IngestionRun:
     elif what == "satcat":
         created, updated, problems = store_satcat(session, text, "spacetrack-satcat")
         run.received, run.valid, run.new_objects = created + updated, created + updated, created
+    elif what == "tip":
+        stored, problems = store_tip(session, text)
+        run.received, run.valid, run.invalid = stored + len(problems), stored, len(problems)
+        run.message = f"{stored} official re-entry prediction(s) stored" + (f"; {problems[:3]}" if problems else "")
+    elif what == "cdm_public":
+        stored, problems = store_cdm_public(session, text)
+        run.received, run.valid, run.invalid = stored + len(problems), stored, len(problems)
+        run.message = f"{stored} public CDM(s) stored" + (f"; {problems[:3]}" if problems else "")
     run.status, run.finished_at = "ok", utcnow()
     return run
 

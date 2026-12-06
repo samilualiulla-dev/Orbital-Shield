@@ -34,6 +34,11 @@ def main(argv=None):
     sc.add_argument("--hours", type=float)
     sc.add_argument("--threshold", type=float)
     sc.add_argument("--step", type=float)
+    dt = sub.add_parser("discos-test", help="one real request to ESA DISCOS to verify OS_DISCOS_TOKEN")
+    dt.add_argument("--norad", type=int, default=25544, help="NORAD number to look up (default: ISS)")
+    ds = sub.add_parser("discos-sync", help="fetch physical characteristics from ESA DISCOS")
+    ds.add_argument("--scope", default="missing", choices=["missing", "stale", "payloads"])
+    ds.add_argument("--limit", type=int, default=None)
     sv = sub.add_parser("serve")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8000)
@@ -61,6 +66,25 @@ def main(argv=None):
     elif a.cmd == "screen":
         print(json.dumps(jobs.run_inline("screen", {"hours": a.hours, "threshold_km": a.threshold,
                                                      "step_s": a.step}), indent=2, default=str))
+    elif a.cmd == "discos-test":
+        from .ingestion import discos
+        try:
+            client = discos.DiscosClient.from_settings()
+            data, included, used = client.objects_by_satno([a.norad])
+        except discos.DiscosError as exc:
+            print(f"FAILED: {exc}")
+            return 1
+        if not data:
+            print(f"Connected (HTTP {client.last_status}), but DISCOS has no object with satno {a.norad}.")
+            return 0
+        norm = discos.normalise_object(data[0], included)
+        print(f"Connected to ESA DISCOS (HTTP {client.last_status}, API version {client.api_version}).")
+        print(json.dumps({k: norm.get(k) for k in ("name", "cospar_id", "satno", "object_class", "mission",
+                                                   "physical", "launch", "reentry", "operators")},
+                         indent=2, default=str))
+        print(discos.ATTRIBUTION)
+    elif a.cmd == "discos-sync":
+        print(json.dumps(jobs.run_inline("discos_sync", {"scope": a.scope, "limit": a.limit}), indent=2, default=str))
     elif a.cmd == "serve":
         import uvicorn
         uvicorn.run("orbitalshield.api.app:app", host=a.host, port=a.port, reload=a.reload)

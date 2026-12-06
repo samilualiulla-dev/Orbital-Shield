@@ -19,8 +19,8 @@ from ..core.sun import sun_direction
 from ..core.timeutil import ensure_utc, jd_grid, jd_to_datetime, to_jd, utcnow
 from ..db import get_session
 from ..ingestion.sources import spacetrack_configured
-from ..models import (ConjunctionEvent, ConjunctionRun, ElementSet, IngestionRun, Job, Notification, OrbitalEvent,
-                      SpaceObject)
+from ..models import (ConjunctionEvent, ConjunctionRun, ElementSet, GroupMembership, IngestionRun, Job,
+                      ModelAssignment, Notification, OrbitalEvent, ProviderRecord, SpaceObject)
 from ..services import eop as eop_service
 from ..services.catalog import (category, data_mode, elset_dict, elset_to_mean, latest_elset, memberships_for,
                                 object_summary, population_filter, search_objects)
@@ -250,16 +250,36 @@ def visual_catalog(s: Session = Depends(get_session)):
     for i in range(0, len(ids), 800):
         for e in s.scalars(select(ElementSet).where(ElementSet.id.in_(ids[i:i + 800]))):
             es[e.id] = e
+    # Metadata for the 3D model resolver: verified groups, DISCOS size/shape, analyst model assignments.
+    nids = [o.norad_id for o in objs]
+    groups: dict[int, set[str]] = {}
+    phys: dict[int, tuple[float | None, str | None]] = {}
+    for i in range(0, len(nids), 800):
+        chunk = nids[i:i + 800]
+        for g in s.scalars(select(GroupMembership).where(GroupMembership.norad_id.in_(chunk))):
+            groups.setdefault(g.norad_id, set()).add(g.group_key)
+        for r in s.scalars(select(ProviderRecord).where(ProviderRecord.provider == "esa-discos",
+                                                         ProviderRecord.status == "found",
+                                                         ProviderRecord.norad_id.in_(chunk))):
+            p = (r.attributes or {}).get("physical") or {}
+            dims = [p.get(k) for k in ("width_m", "height_m", "depth_m", "length_m", "diameter_m", "span_m")]
+            dims = [d for d in dims if isinstance(d, (int, float)) and d > 0]
+            phys[r.norad_id] = (max(dims) if dims else None, p.get("shape"))
+    assigned = {a.norad_id: f"{a.model_id}|{a.accuracy}" for a in s.scalars(select(ModelAssignment))}
     fields = ["norad", "name", "category", "regime", "epoch", "mean_motion", "eccentricity", "inclination", "raan",
-              "arg_of_pericenter", "mean_anomaly", "bstar", "mean_motion_dot", "mean_motion_ddot"]
+              "arg_of_pericenter", "mean_anomaly", "bstar", "mean_motion_dot", "mean_motion_ddot",
+              "object_type", "groups", "size_m", "shape", "model", "synthetic", "cospar"]
     rows = []
     for o in objs:
         e = es.get(o.latest_elset_id)
         if not e:
             continue
+        size, shape = phys.get(o.norad_id, (None, None))
         rows.append([o.norad_id, o.name, category(o), o.regime, e.epoch.strftime("%Y-%m-%dT%H:%M:%S.%f"),
                      e.mean_motion, e.eccentricity, e.inclination, e.raan, e.arg_of_pericenter, e.mean_anomaly,
-                     e.bstar, e.mean_motion_dot, e.mean_motion_ddot])
+                     e.bstar, e.mean_motion_dot, e.mean_motion_ddot,
+                     o.object_type, "|".join(sorted(groups.get(o.norad_id, ()))), size, shape,
+                     assigned.get(o.norad_id), bool(o.is_synthetic), o.intl_designator])
     now = utcnow()
     jd, fr = to_jd(now)
     return {"fields": fields, "rows": rows, "generated_at": now.isoformat(), "data_mode": data_mode(s)["mode"],

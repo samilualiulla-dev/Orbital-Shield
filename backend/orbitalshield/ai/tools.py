@@ -26,6 +26,19 @@ from .glossary import lookup
 TIER_ORDER = {"LOW": 0, "MODERATE": 1, "HIGH": 2, "CRITICAL": 3}
 
 
+
+def _missing(e) -> set:
+    return set((e.details or {}).get("unavailable") or [])
+
+
+def _speed(e):
+    """Relative speed, or None when the source (e.g. a CDM) did not provide it."""
+    return None if "relative_speed" in _missing(e) else round(e.relative_speed_km_s, 3)
+
+
+def _ric(e):
+    return None if "ric" in _missing(e) else [round(e.radial_km, 4), round(e.in_track_km, 4), round(e.cross_track_km, 4)]
+
 def _names(session: Session, ids) -> dict[int, str | None]:
     ids = list({i for i in ids if i is not None})
     if not ids:
@@ -95,8 +108,8 @@ def t_list_conjunctions(s: Session, min_tier: str = "LOW", norad_id: int | None 
         "events": [{"event_id": e.id, "primary": e.primary_id, "primary_name": names.get(e.primary_id),
                     "secondary": e.secondary_id, "secondary_name": names.get(e.secondary_id),
                     "tca": e.tca.isoformat(), "miss_distance_km": round(e.miss_distance_km, 4),
-                    "relative_speed_km_s": round(e.relative_speed_km_s, 3),
-                    "ric_km": [round(e.radial_km, 4), round(e.in_track_km, 4), round(e.cross_track_km, 4)],
+                    "relative_speed_km_s": _speed(e),
+                    "ric_km": _ric(e),
                     "screening_tier": e.screening_tier, "tier_reason": e.tier_reason,
                     "data_confidence": e.data_confidence, "pc": e.pc, "pc_status": e.pc_status,
                     "pc_note": e.pc_note} for e in rows],
@@ -112,8 +125,9 @@ def t_get_conjunction(s: Session, event_id: int) -> dict:
     return {
         "event_id": e.id, "origin": e.origin, "primary": e.primary_id, "primary_name": names.get(e.primary_id),
         "secondary": e.secondary_id, "secondary_name": names.get(e.secondary_id), "tca": e.tca.isoformat(),
-        "miss_distance_km": e.miss_distance_km, "relative_speed_km_s": e.relative_speed_km_s,
-        "relative_position_ric_km": {"radial": e.radial_km, "in_track": e.in_track_km, "cross_track": e.cross_track_km},
+        "miss_distance_km": e.miss_distance_km, "relative_speed_km_s": _speed(e),
+        "relative_position_ric_km": (None if _ric(e) is None else
+                                     {"radial": e.radial_km, "in_track": e.in_track_km, "cross_track": e.cross_track_km}),
         "element_epochs": {"primary": e.primary_epoch.isoformat() if e.primary_epoch else None,
                            "secondary": e.secondary_epoch.isoformat() if e.secondary_epoch else None},
         "propagation_span_days": (e.details or {}).get("propagation_span_days"),

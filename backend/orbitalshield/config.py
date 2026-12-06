@@ -45,6 +45,18 @@ class Settings(BaseSettings):
     spacetrack_identity: str | None = None
     spacetrack_password: str | None = None
 
+    # --- ESA DISCOS (optional, physical characteristics) -----------------
+    # Personal access token from https://discosweb.esoc.esa.int (account → tokens).
+    # Backend only: never sent to the browser.
+    discos_token: str | None = None
+    discos_url: str = "https://discosweb.esoc.esa.int/api"
+    discos_api_version: str = "2"
+    discos_page_size: int = 100            # API maximum per page
+    discos_min_interval_s: float = 3.0     # client-side pacing: at most 20 requests per minute
+    discos_max_wait_s: float = 60.0        # longest Retry-After we wait for before stopping a sync
+    discos_max_requests_per_sync: int = 250
+    discos_refresh_days: int = 30          # records older than this are refreshed by a "stale" sync
+
     # --- AI analyst (optional) -------------------------------------------
     anthropic_api_key: str | None = None
     ai_model: str = "claude-sonnet-5-5"

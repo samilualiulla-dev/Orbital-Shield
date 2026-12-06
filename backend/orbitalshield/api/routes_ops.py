@@ -89,11 +89,19 @@ def update_celestrak(req: UpdateRequest = Body(default_factory=UpdateRequest)):
     return {"job_id": jobs.submit("update_celestrak", req.model_dump(exclude_none=True))}
 
 
+class SpaceTrackRequest(BaseModel):
+    what: list[str] = Field(default_factory=lambda: ["gp", "satcat", "tip"],
+                            description="any of gp, satcat, tip, cdm_public")
+
+
 @router.post("/sources/spacetrack/update", tags=["data sources"], dependencies=[Depends(require_admin)])
-def update_spacetrack():
+def update_spacetrack(req: SpaceTrackRequest = Body(default_factory=SpaceTrackRequest)):
     if not spacetrack_configured():
         raise HTTPException(409, "Space-Track credentials are not configured")
-    return {"job_id": jobs.submit("update_spacetrack", {"what": ["gp", "satcat"]})}
+    bad = [w for w in req.what if w not in ("gp", "satcat", "tip", "cdm_public")]
+    if bad or not req.what:
+        raise HTTPException(422, f"unknown Space-Track dataset(s): {bad}")
+    return {"job_id": jobs.submit("update_spacetrack", {"what": req.what})}
 
 
 @router.post("/sources/demo", tags=["data sources"], dependencies=[Depends(require_admin)],

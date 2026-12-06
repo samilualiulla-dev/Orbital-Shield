@@ -15,7 +15,7 @@ from .. import __version__
 from ..config import BACKEND_DIR, get_settings
 from ..db import init_db
 from ..services import scheduler, tasks  # noqa: F401  (registers job kinds)
-from . import routes_analysis, routes_catalog, routes_ops
+from . import routes_analysis, routes_catalog, routes_ops, routes_providers
 from .security import RateLimitMiddleware, SecurityHeadersMiddleware
 
 DESCRIPTION = """
@@ -50,6 +50,7 @@ def create_app() -> FastAPI:
     app.include_router(routes_catalog.router)
     app.include_router(routes_analysis.router)
     app.include_router(routes_ops.router)
+    app.include_router(routes_providers.router)
 
     dist = (BACKEND_DIR.parent / "frontend" / "dist")
     if dist.exists():  # serve the built web app from the same process (production mode)

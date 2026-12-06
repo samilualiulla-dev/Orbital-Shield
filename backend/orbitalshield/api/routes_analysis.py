@@ -37,13 +37,15 @@ def _names(s: Session, ids):
 
 
 def _event_row(e: ConjunctionEvent, names) -> dict:
+    missing = set((e.details or {}).get("unavailable") or [])
     return {
         "id": e.id, "run_id": e.run_id, "origin": e.origin,
         "primary": {"norad_id": e.primary_id, "name": names.get(e.primary_id, (None,))[0]},
         "secondary": {"norad_id": e.secondary_id, "name": names.get(e.secondary_id, (None,))[0]},
         "tca": e.tca.isoformat(), "miss_distance_km": e.miss_distance_km,
-        "relative_speed_km_s": e.relative_speed_km_s,
-        "ric_km": {"radial": e.radial_km, "in_track": e.in_track_km, "cross_track": e.cross_track_km},
+        "relative_speed_km_s": None if "relative_speed" in missing else e.relative_speed_km_s,
+        "ric_km": ({"radial": None, "in_track": None, "cross_track": None} if "ric" in missing else
+                   {"radial": e.radial_km, "in_track": e.in_track_km, "cross_track": e.cross_track_km}),
         "screening_tier": e.screening_tier, "tier_reason": e.tier_reason, "data_confidence": e.data_confidence,
         "pc": e.pc, "pc_status": e.pc_status, "pc_method": e.pc_method, "pc_note": e.pc_note,
         "element_epochs": {"primary": e.primary_epoch.isoformat() if e.primary_epoch else None,
@@ -202,10 +204,24 @@ def import_cdm(text: str = Body(..., media_type="text/plain"), s: Session = Depe
         except (TypeError, ValueError):
             return 0
     r1 = np.array(o1.state_km) if o1.state_km else None
-    miss = (cdm.miss_distance_m or 0) / 1000.0
+    have_states = bool(o1.state_km and o2.state_km and o1.vel_km_s and o2.vel_km_s)
+    if cdm.miss_distance_m is not None:
+        miss = cdm.miss_distance_m / 1000.0
+    elif have_states:
+        miss = float(np.linalg.norm(np.array(o2.state_km) - np.array(o1.state_km)))
+    else:
+        raise HTTPException(422, "CDM has neither MISS_DISTANCE nor state vectors")
+    if cdm.relative_speed_m_s is not None:
+        speed = cdm.relative_speed_m_s / 1000.0
+    elif have_states:
+        speed = float(np.linalg.norm(np.array(o2.vel_km_s) - np.array(o1.vel_km_s)))
+    else:
+        speed = None
+    # Quantities the CDM does not provide are flagged, never shown as zero.
+    unavailable = ([] if speed is not None else ["relative_speed"]) + ([] if have_states else ["ric"])
     ev = ConjunctionEvent(
         origin="cdm-upload", primary_id=nid(o1), secondary_id=nid(o2), tca=cdm.tca, miss_distance_km=miss,
-        relative_speed_km_s=(cdm.relative_speed_m_s or 0) / 1000.0, radial_km=0.0, in_track_km=0.0,
+        relative_speed_km_s=speed if speed is not None else 0.0, radial_km=0.0, in_track_km=0.0,
         cross_track_km=0.0, screening_tier=conjunction.classify(miss, 1e9)[0], tier_reason="from CDM miss distance",
         pc=res["pc"] if res else None, pc_status="computed" if res else ("reported" if cdm.collision_probability else "unavailable"),
         pc_method=res["method"] if res else cdm.pc_method,
@@ -214,7 +230,8 @@ def import_cdm(text: str = Body(..., media_type="text/plain"), s: Session = Depe
                  else "Pc as reported by the CDM originator (covariance not included)."),
         details={"cdm": {"originator": cdm.originator, "message_id": cdm.message_id,
                          "reported_pc": cdm.collision_probability, "reported_method": cdm.pc_method,
-                         "hbr_m": hbr_km * 1000, "object_names": [o1.name, o2.name]}, "pc": res},
+                         "hbr_m": hbr_km * 1000, "object_names": [o1.name, o2.name]}, "pc": res,
+                 "unavailable": unavailable},
     )
     if not res and cdm.collision_probability is not None:
         ev.pc = cdm.collision_probability

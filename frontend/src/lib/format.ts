@@ -46,6 +46,13 @@ export function fmtKm(v: number | null | undefined): string {
   return `${fmtInt(v)} km`;
 }
 
+/** Values a source did not provide: shown as "Unavailable", never as zero. */
+export const UNAVAILABLE = 'Unavailable';
+
+export function fmtSpeed(v: number | null | undefined, digits = 2): string {
+  return v === null || v === undefined ? UNAVAILABLE : `${v.toFixed(digits)} km/s`;
+}
+
 export function fmtPc(pc: number | null | undefined): string {
   if (pc === null || pc === undefined) return 'unavailable';
   if (pc <= 0) return '0';

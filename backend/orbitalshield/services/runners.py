@@ -16,6 +16,7 @@ from ..core.elements import classify_regime
 from ..core.timeutil import utcnow
 from ..ingestion.pipeline import record_memberships, take_population_snapshot
 from ..ingestion.synthetic import generate
+from ..ingestion.spacetrack_messages import TIP_METHOD
 from ..models import (ConjunctionEvent, ConjunctionRun, ElementSet, GroupMembership, IngestionRun, OrbitalEvent,
                       ReentryEstimate, SpaceObject)
 from . import settings_store
@@ -172,7 +173,9 @@ def run_object_analytics(session: Session, progress=None) -> dict:
         last = rows[-1]
         if last.perigee_km < cfg["reentry"]["watch_perigee_km"] or nid in decaying_group:
             est = reentry.estimate(rows, now, cfg["reentry"]["min_rate_km_day"])
-            session.execute(delete(ReentryEstimate).where(ReentryEstimate.norad_id == nid))
+            # keep official predictions (Space-Track TIP); replace only our own estimate
+            session.execute(delete(ReentryEstimate).where(ReentryEstimate.norad_id == nid,
+                                                          ReentryEstimate.method != TIP_METHOD))
             if est:
                 session.add(ReentryEstimate(
                     norad_id=nid, computed_at=now, method=est["method"], basis_epoch=est["basis_epoch"],

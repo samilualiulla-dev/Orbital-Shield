@@ -59,8 +59,8 @@ export interface ConjunctionEvent {
   id: number; run_id: number | null; origin: string;
   primary: { norad_id: number; name: string | null };
   secondary: { norad_id: number; name: string | null };
-  tca: string; miss_distance_km: number; relative_speed_km_s: number;
-  ric_km: { radial: number; in_track: number; cross_track: number };
+  tca: string; miss_distance_km: number; relative_speed_km_s: number | null;
+  ric_km: { radial: number | null; in_track: number | null; cross_track: number | null };
   screening_tier: Tier; tier_reason: string; data_confidence: string;
   pc: number | null; pc_status: 'unavailable' | 'computed' | 'experimental' | 'reported'; pc_method: string | null; pc_note: string | null;
   element_epochs: { primary: string | null; secondary: string | null };

@@ -74,3 +74,12 @@ def _report(session, params, progress):
     session.add(rep)
     session.flush()
     return {"report_id": rep.id, "message": f"Report #{rep.id} generated"}
+
+
+@register("discos_sync")
+def _discos(session, params, progress):
+    from . import discos_sync
+    run = discos_sync.sync(session, params.get("scope", "missing"), params.get("norad_ids"), params.get("limit"),
+                           progress=progress)
+    return {"sync_id": run.id, "status": run.status, "found": run.found, "not_found": run.not_found,
+            "message": f"ESA DISCOS: {run.status} — {run.message}"}

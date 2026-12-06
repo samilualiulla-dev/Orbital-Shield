@@ -11,7 +11,7 @@ import { Icon } from '@/components/ui/Icon';
 import { PageHead, Panel, Provenance, Readout } from '@/components/ui/Panel';
 import { Empty, ErrorState, Loading } from '@/components/ui/States';
 import { CATEGORY, CATEGORY_ORDER, TYPE_COLOR, TYPE_ORDER } from '@/lib/colors';
-import { fmtDate, fmtInt, fmtKm, fmtRelative, fmtUTC } from '@/lib/format';
+import { fmtDate, fmtInt, fmtKm, fmtRelative, fmtUTC, fmtSpeed } from '@/lib/format';
 import { useEffect } from 'react';
 
 interface PopSummary {
@@ -191,7 +191,7 @@ export default function Overview() {
                       <td><Link to={`/conjunctions/${e.id}`}>{e.primary.name ?? e.primary.norad_id}</Link> <span className="faint">×</span> {e.secondary.name ?? e.secondary.norad_id}</td>
                       <td className="nowrap"><span className="mono">{fmtUTC(e.tca)}</span> <span className="faint">{fmtRelative(e.tca)}</span></td>
                       <td className="r">{fmtKm(e.miss_distance_km)}</td>
-                      <td className="r nowrap">{e.relative_speed_km_s.toFixed(2)} km/s</td>
+                      <td className="r nowrap">{fmtSpeed(e.relative_speed_km_s)}</td>
                       <td><PcStatus pc={e.pc} status={e.pc_status} note={e.pc_note} /></td>
                     </tr>
                   ))}

@@ -12,7 +12,7 @@ import { PageHead, Panel, Provenance } from '@/components/ui/Panel';
 import { Empty, ErrorState, Loading } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
 import { TIER, TIER_ORDER } from '@/lib/colors';
-import { fmtInt, fmtKm, fmtRelative, fmtUTC } from '@/lib/format';
+import { fmtInt, fmtKm, fmtRelative, fmtUTC, fmtSpeed } from '@/lib/format';
 
 interface ListResp { run: ScreeningRun | null; total: number; tier_counts: Record<string, number>; items: ConjunctionEvent[] }
 
@@ -111,8 +111,8 @@ export default function Conjunctions() {
     { key: 'b', header: 'Object B', render: (e) => <Link to={`/objects/${e.secondary.norad_id}`} onClick={(ev) => ev.stopPropagation()}>{e.secondary.name ?? e.secondary.norad_id}</Link> },
     { key: 'tca', header: 'TCA (UTC)', sortable: true, render: (e) => <span className="nowrap"><span className="mono">{fmtUTC(e.tca, true)}</span> <span className="faint">{fmtRelative(e.tca)}</span></span> },
     { key: 'miss', header: 'Min. separation', align: 'right', sortable: true, render: (e) => fmtKm(e.miss_distance_km) },
-    { key: 'radial', header: 'Radial', align: 'right', render: (e) => fmtKm(Math.abs(e.ric_km.radial)) },
-    { key: 'speed', header: 'Rel. velocity', align: 'right', sortable: true, render: (e) => `${e.relative_speed_km_s.toFixed(2)} km/s` },
+    { key: 'radial', header: 'Radial', align: 'right', render: (e) => (e.ric_km.radial === null ? 'Unavailable' : fmtKm(Math.abs(e.ric_km.radial))) },
+    { key: 'speed', header: 'Rel. velocity', align: 'right', sortable: true, render: (e) => fmtSpeed(e.relative_speed_km_s) },
     { key: 'pc', header: 'Pc', render: (e) => <PcStatus pc={e.pc} status={e.pc_status} note={e.pc_note} /> },
     { key: 'conf', header: 'Data confidence', render: (e) => <span className={`badge ${e.data_confidence === 'nominal' ? 'badge--good' : e.data_confidence === 'degrading' ? 'badge--warning' : 'badge--serious'}`}>{e.data_confidence}</span> },
     { key: 'src', header: 'Source', render: (e) => <span className="faint">{e.origin === 'cdm-upload' ? 'CDM import' : `run #${e.run_id}`}</span> },
