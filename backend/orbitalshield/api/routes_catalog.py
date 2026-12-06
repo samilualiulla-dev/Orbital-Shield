@@ -140,8 +140,11 @@ def object_history(norad_id: int, days: float = Query(90, ge=1, le=3650), s: Ses
             "quantities": hist.QUANTITIES,
             "events": [{"id": e.id, "kind": e.kind, "time": e.event_time.isoformat(), "label": e.label,
                         "status": e.status} for e in events],
-            "method": "Theil–Sen trend per quantity; 'significant' when net change > 3× MAD noise and the 95% "
-                      "slope interval excludes zero",
+            "method": "Observed change: median of the last three element sets minus the first three. Trend: "
+                      "Theil–Sen slope, a gradual trend when it exceeds 3× the fitting noise and its 95% interval "
+                      "excludes zero. A step change is change the trend does not explain (> 5× noise) concentrated in one "
+                      "interval; a rate change means the two halves of the period have clearly different slopes "
+                      "(e.g. accelerating decay). Noise is estimated from consecutive differences.",
             "note": "Differences between element sets include TLE fitting noise; see noise_sigma per quantity."}
 
 

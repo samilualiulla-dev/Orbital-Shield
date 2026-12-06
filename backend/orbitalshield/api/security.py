@@ -64,3 +64,13 @@ def require_admin(x_admin_token: str | None = Header(default=None)):
         return  # local single-user mode: documented in README
     if not x_admin_token or not hmac.compare_digest(x_admin_token, s.admin_token):
         raise HTTPException(403, "Admin token required for this operation (X-Admin-Token)")
+
+
+def require_partner(x_partner_token: str | None = Header(default=None)):
+    """The partner AI risk model writes risk_score / risk_class / explanation.
+    Disabled unless OS_PARTNER_TOKEN is set; never open by default."""
+    s = get_settings()
+    if not s.partner_token:
+        raise HTTPException(503, "Partner integration is disabled: set OS_PARTNER_TOKEN on the server")
+    if not x_partner_token or not hmac.compare_digest(x_partner_token, s.partner_token):
+        raise HTTPException(403, "Valid X-Partner-Token header required")

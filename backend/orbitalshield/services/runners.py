@@ -81,7 +81,12 @@ def run_screening(session: Session, hours: float | None = None, threshold_km: fl
             stale += 1
             continue
         usable.append((o, e, sat))
-    run = ConjunctionRun(started_at=utcnow(), window_start=start, window_end=start + timedelta(hours=hours),
+    started = utcnow()
+    screen_objs = [conjunction.ScreenObject(o.norad_id, sat, e.epoch, e.id, o.regime) for o, e, sat in usable]
+    # Compute first, write afterwards: keeps the SQLite write lock short.
+    encounters, stats = conjunction.screen(screen_objs, start, hours, threshold_km, step_s, primaries,
+                                           progress=progress)
+    run = ConjunctionRun(started_at=started, window_start=start, window_end=start + timedelta(hours=hours),
                          params={"hours": hours, "threshold_km": threshold_km, "step_s": step_s,
                                  "primaries": primaries, "excluded_stale_elements": stale,
                                  "max_element_age_days": max_age,
@@ -89,9 +94,6 @@ def run_screening(session: Session, hours: float | None = None, threshold_km: fl
                          method=conjunction.METHOD, status="running")
     session.add(run)
     session.flush()
-    screen_objs = [conjunction.ScreenObject(o.norad_id, sat, e.epoch, e.id, o.regime) for o, e, sat in usable]
-    encounters, stats = conjunction.screen(screen_objs, start, hours, threshold_km, step_s, primaries,
-                                           progress=progress)
     by_id = {s.norad_id: s for s in screen_objs}
     models = {}
     if pc_cfg.get("experimental_tle_covariance") and encounters:

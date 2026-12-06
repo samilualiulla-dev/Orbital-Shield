@@ -166,3 +166,25 @@ def test_rate_limit(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "rate_limit_per_minute", 5)
     codes = [client.get("/api/v1/health", headers={"x-api-key": "rl-test"}).status_code for _ in range(8)]
     assert 429 in codes
+
+
+def test_partner_assessment_requires_token_and_is_stored(client, monkeypatch):
+    from orbitalshield.config import get_settings
+    eid = client.get("/api/v1/conjunctions").json()["items"][0]["id"]
+    body = {"risk_score": 0.82, "risk_class": "HIGH", "explanation": "test", "model": "partner-v1"}
+    assert client.put(f"/api/v1/conjunctions/{eid}/partner-assessment", json=body).status_code == 503
+    monkeypatch.setattr(get_settings(), "partner_token", "p-secret")
+    assert client.put(f"/api/v1/conjunctions/{eid}/partner-assessment", json=body,
+                      headers={"X-Partner-Token": "wrong"}).status_code == 403
+    r = client.put(f"/api/v1/conjunctions/{eid}/partner-assessment", json=body, headers={"X-Partner-Token": "p-secret"})
+    assert r.status_code == 200 and r.json()["risk_class"] == "HIGH" and r.json()["model"] == "partner-v1"
+    d = client.get(f"/api/v1/conjunctions/{eid}").json()
+    assert d["partner_risk"]["explanation"] == "test"
+    assert client.delete(f"/api/v1/conjunctions/{eid}/partner-assessment",
+                         headers={"X-Partner-Token": "p-secret"}).status_code == 200
+    assert client.get(f"/api/v1/conjunctions/{eid}").json()["partner_risk"] is None
+
+
+def test_core_never_writes_partner_fields(client):
+    for ev in client.get("/api/v1/conjunctions", params={"limit": 200}).json()["items"]:
+        assert ev["partner_risk"] is None

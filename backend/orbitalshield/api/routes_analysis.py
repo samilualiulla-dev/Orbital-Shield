@@ -20,7 +20,7 @@ from ..models import (ConjunctionEvent, ConjunctionRun, ElementSet, GroupMembers
                       SpaceObject)
 from ..services import jobs, settings_store
 from ..services.catalog import elset_to_mean, memberships_for, object_summary, population_filter
-from .security import require_admin, require_api_key
+from .security import require_admin, require_api_key, require_partner
 from .util import nanlist
 
 router = APIRouter(prefix="/api/v1", dependencies=[Depends(require_api_key)])
@@ -49,8 +49,9 @@ def _event_row(e: ConjunctionEvent, names) -> dict:
         "element_epochs": {"primary": e.primary_epoch.isoformat() if e.primary_epoch else None,
                            "secondary": e.secondary_epoch.isoformat() if e.secondary_epoch else None},
         "analysis_time": e.created_at.isoformat(),
-        "partner_risk": None if e.risk_class is None else {"risk_score": e.risk_score, "risk_class": e.risk_class,
-                                                            "explanation": e.explanation},
+        "partner_risk": None if e.risk_class is None else {
+            "risk_score": e.risk_score, "risk_class": e.risk_class, "explanation": e.explanation,
+            **{k: (e.details or {}).get("partner", {}).get(k) for k in ("model", "assessed_at")}},
     }
 
 
@@ -132,6 +133,38 @@ def conjunction_detail(event_id: int, s: Session = Depends(get_session)):
                                "primary_teme_km": nanlist(ra, 2), "secondary_teme_km": nanlist(rb, 2),
                                "frame": "TEME"}
     return out
+
+
+class PartnerAssessment(BaseModel):
+    risk_score: float = Field(..., description="Score produced by the partner model (scale defined by the model)")
+    risk_class: str = Field(..., min_length=1, max_length=16)
+    explanation: str = Field(..., min_length=1, max_length=4000)
+    model: str | None = Field(None, max_length=64, description="Model name and version")
+
+
+@router.put("/conjunctions/{event_id}/partner-assessment", tags=["partner"],
+            dependencies=[Depends(require_partner)],
+            summary="Store the partner AI model's risk assessment for an event")
+def put_partner_assessment(event_id: int, body: PartnerAssessment, s: Session = Depends(get_session)):
+    """OrbitalShield Core never generates risk_score, risk_class or explanation;
+    this endpoint is the only way they are written. Requires X-Partner-Token."""
+    e = s.get(ConjunctionEvent, event_id)
+    if e is None:
+        raise HTTPException(404, "event not found")
+    e.risk_score, e.risk_class, e.explanation = body.risk_score, body.risk_class, body.explanation
+    e.details = {**(e.details or {}), "partner": {"model": body.model, "assessed_at": utcnow().isoformat()}}
+    return _event_row(e, _names(s, [e.primary_id, e.secondary_id]))["partner_risk"]
+
+
+@router.delete("/conjunctions/{event_id}/partner-assessment", tags=["partner"],
+               dependencies=[Depends(require_partner)], summary="Remove the partner assessment")
+def delete_partner_assessment(event_id: int, s: Session = Depends(get_session)):
+    e = s.get(ConjunctionEvent, event_id)
+    if e is None:
+        raise HTTPException(404, "event not found")
+    e.risk_score = e.risk_class = e.explanation = None
+    e.details = {k: v for k, v in (e.details or {}).items() if k != "partner"}
+    return {"ok": True}
 
 
 class ScreenRequest(BaseModel):

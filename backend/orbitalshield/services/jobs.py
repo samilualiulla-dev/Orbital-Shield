@@ -23,6 +23,13 @@ log = logging.getLogger("orbitalshield.jobs")
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="os-job")
 _registry: dict[str, Callable] = {}
 _lock = threading.Lock()
+# Progress of the running job is kept in memory: the job's own session holds
+# the SQLite write lock while it works, so a second writer would deadlock.
+_live_progress: dict[int, float] = {}
+
+
+def live_progress(job_id: int) -> float | None:
+    return _live_progress.get(job_id)
 
 
 def register(kind: str):
@@ -61,7 +68,7 @@ def _run(job_id: int):
         job.status, job.started_at = "running", utcnow()
 
     def progress(p: float):
-        _set(job_id, progress=float(max(0.0, min(1.0, p))))
+        _live_progress[job_id] = float(max(0.0, min(1.0, p)))
 
     try:
         with session_scope() as s:
@@ -74,6 +81,8 @@ def _run(job_id: int):
              result={"traceback": traceback.format_exc()[-2000:]})
         with session_scope() as s:
             notify(s, "warning", "job", f"Job '{kind}' failed", str(exc)[:500], "/sources")
+    finally:
+        _live_progress.pop(job_id, None)
 
 
 def run_inline(kind: str, params: dict | None = None) -> dict:

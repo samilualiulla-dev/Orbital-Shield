@@ -1,0 +1,224 @@
+import { useMemo, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { qs } from '@/api/client';
+import { useApi, useJob, useStatus } from '@/api/hooks';
+import type { ConjunctionEvent, ObjectSummary, OrbitalEvent, ScreeningRun } from '@/api/types';
+import { BarList, StackBar } from '@/components/charts/Charts';
+import { EarthScene, usePropagator } from '@/components/earth/EarthScene';
+import { useVisualCatalog } from '@/components/earth/useVisualCatalog';
+import { PcStatus, TierBadge } from '@/components/ui/Badges';
+import { Icon } from '@/components/ui/Icon';
+import { PageHead, Panel, Provenance } from '@/components/ui/Panel';
+import { Empty, ErrorState, Loading } from '@/components/ui/States';
+import { CATEGORY, CATEGORY_ORDER, TYPE_COLOR, TYPE_ORDER } from '@/lib/colors';
+import { fmtDate, fmtInt, fmtKm, fmtRelative, fmtUTC } from '@/lib/format';
+import { useEffect } from 'react';
+
+interface PopSummary {
+  tracked_on_orbit: number; by_type: Record<string, number>; by_regime: Record<string, number>;
+  payload_status: { known: number; active: number; inactive: number; unknown: number };
+}
+
+function MiniEarth() {
+  const vc = useVisualCatalog();
+  const prop = usePropagator(vc.data);
+  const timeRef = useRef(Date.now());
+  const nav = useNavigate();
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => { timeRef.current = Date.now(); raf = requestAnimationFrame(tick); };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const counts = useMemo(() => {
+    const c: Record<string, number> = {};
+    vc.objs?.category.forEach((k) => { c[k] = (c[k] ?? 0) + 1; });
+    return c;
+  }, [vc.objs]);
+  return (
+    <Panel title="Orbital environment now" sub="Live SGP4 positions of the catalogue in the inertial frame. Click an object to open it in Orbital View."
+      actions={<Link className="btn btn--sm" to="/orbital-view">Open Orbital View <Icon name="arrow" /></Link>} flush>
+      <div style={{ position: 'relative', height: 430 }}>
+        {vc.isError ? <ErrorState error={vc.error} /> : vc.objs ? (
+          <EarthScene objs={vc.objs} prop={prop} timeRef={timeRef} visible={() => true} selectedIndex={-1} compact autoRotate
+            onSelect={(i) => i !== null && nav(`/orbital-view?select=${vc.objs!.norad[i]}`)} />
+        ) : <Loading label="Loading catalogue for the 3D view…" />}
+        <div className="canvas-overlay">
+          <div className="overlay-card">
+            {CATEGORY_ORDER.filter((k) => counts[k]).map((k) => (
+              <div key={k} className="row" style={{ gap: 6 }}><span className="swatch" style={{ background: CATEGORY[k].color }} />{CATEGORY[k].label} <span className="faint">{fmtInt(counts[k])}</span></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+function FreshnessPanel() {
+  const f = useApi<{ total: number }>(['fresh', 'fresh'], `/objects${qs({ freshness: 'fresh', limit: 1 })}`);
+  const a = useApi<{ total: number }>(['fresh', 'aging'], `/objects${qs({ freshness: 'aging', limit: 1 })}`);
+  const o = useApi<{ total: number }>(['fresh', 'outdated'], `/objects${qs({ freshness: 'outdated', limit: 1 })}`);
+  if (!f.data || !a.data || !o.data) return <Loading />;
+  return (
+    <>
+      <StackBar parts={[
+        { key: 'f', label: 'Fresh', value: f.data.total, color: 'var(--good)' },
+        { key: 'a', label: 'Aging', value: a.data.total, color: 'var(--warning)' },
+        { key: 'o', label: 'Outdated', value: o.data.total, color: 'var(--serious)' },
+      ]} />
+      <p className="faint" style={{ fontSize: 'var(--fs-12)', marginTop: 8 }}>
+        Age of each object's newest element set (LEO: fresh ≤ 3 d, outdated &gt; 7 d; higher orbits 7 / 21 d). Freshness is not positional accuracy.
+      </p>
+    </>
+  );
+}
+
+function EmptyOnboarding() {
+  const demo = useJob('Demo catalogue');
+  const upd = useJob('CelesTrak update');
+  return (
+    <div className="page">
+      <PageHead title="Welcome to OrbitalShield" desc="No orbital data is loaded yet. Choose where to start." />
+      <div className="grid grid-2">
+        <Panel title="Real catalogue data (recommended)">
+          <p className="muted">Download current element sets, SATCAT metadata and Earth orientation parameters from CelesTrak. Takes about a minute; CelesTrak's usage policy is respected automatically.</p>
+          <div className="row" style={{ marginTop: 12 }}>
+            <button className="btn btn--primary" disabled={upd.running} onClick={() => upd.start('/sources/celestrak/update', {})}>
+              <Icon name="download" /> Update from CelesTrak
+            </button>
+            {upd.running && <span className="muted">{Math.round((upd.job?.progress ?? 0) * 100)}%</span>}
+          </div>
+        </Panel>
+        <Panel title="Demonstration data">
+          <p className="muted">Generate a clearly labelled synthetic catalogue (≈1 500 objects with 30 days of history, engineered close approaches, manoeuvres and decays) to explore every module offline.</p>
+          <div className="row" style={{ marginTop: 12 }}>
+            <button className="btn" disabled={demo.running} onClick={() => demo.start('/sources/demo')}><Icon name="diamond" /> Load demo catalogue</button>
+            {demo.running && <span className="muted">{Math.round((demo.job?.progress ?? 0) * 100)}% — generating histories and running analyses</span>}
+          </div>
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
+export default function Overview() {
+  const st = useStatus();
+  const nav = useNavigate();
+  const pop = useApi<PopSummary>(['pop-summary'], '/population/summary');
+  const conj = useApi<{ run: ScreeningRun | null; total: number; tier_counts: Record<string, number>; items: ConjunctionEvent[] }>(['conj-top'], '/conjunctions?limit=6');
+  const events = useApi<{ total: number; items: OrbitalEvent[] }>(['events-top'], '/events?limit=6');
+  const re = useApi<{ estimates: any[] }>(['reentry'], '/reentry');
+  const recent = useApi<{ items: ObjectSummary[] }>(['recent'], `/objects${qs({ sort: 'latest_epoch', order: 'desc', limit: 6 })}`);
+
+  if (st.isLoading) return <div className="page"><Loading /></div>;
+  if (st.isError) return <div className="page"><ErrorState error={st.error} retry={() => st.refetch()} /></div>;
+  if (st.data?.data_mode.mode === 'empty') return <EmptyOnboarding />;
+
+  const total = pop.data?.tracked_on_orbit ?? 0;
+  const upcoming = (re.data?.estimates ?? []).filter((r) => r.nominal && new Date(r.nominal).getTime() > Date.now() - 86400000).slice(0, 5);
+  return (
+    <div className="page">
+      <PageHead title="Overview" desc="State of the tracked orbital environment, upcoming close approaches and recent changes."
+        actions={<Provenance items={[['Newest element set', st.data?.newest_epoch ? fmtRelative(st.data.newest_epoch) : null],
+          ['Last screening', st.data?.last_screening ? fmtRelative(st.data.last_screening.time) : 'not run']]} />} />
+      <div className="grid grid-3">
+        <div className="span-2"><MiniEarth /></div>
+        <div className="stack">
+          <Panel title="Tracked on orbit" sub={pop.data && Object.keys(pop.data.by_type).length && !pop.data.by_type.UNSPECIFIED ? 'By object type (SATCAT)' : 'Object types need SATCAT data'}>
+            {pop.data ? (
+              <>
+                <div className="stat"><div className="stat__value">{fmtInt(total)}</div></div>
+                <div style={{ marginTop: 12 }}>
+                  <BarList total={total} items={TYPE_ORDER.filter((t) => pop.data!.by_type[t]).map((t) => ({ key: t, label: t.toLowerCase(), value: pop.data!.by_type[t], color: TYPE_COLOR[t] }))} />
+                </div>
+              </>
+            ) : <Loading />}
+          </Panel>
+          <Panel title="Data freshness"><FreshnessPanel /></Panel>
+        </div>
+
+        <div className="span-2">
+          <Panel title="Closest predicted approaches"
+            sub={conj.data?.run ? `Screening window ${fmtUTC(conj.data.run.window[0])} – ${fmtUTC(conj.data.run.window[1])} UTC, ${fmtInt(conj.data.run.objects)} objects, threshold ${conj.data.run.params.threshold_km} km` : undefined}
+            actions={<Link className="btn btn--sm" to="/conjunctions">All {conj.data?.total ?? ''} events <Icon name="arrow" /></Link>} flush>
+            {conj.isLoading ? <Loading /> : !conj.data?.items.length ? (
+              <Empty title="No screening results yet">Run a conjunction screening from Conjunction Analysis.</Empty>
+            ) : (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead><tr><th>Tier</th><th>Objects</th><th>TCA (UTC)</th><th className="r">Miss distance</th><th className="r">Rel. speed</th><th>Pc</th></tr></thead>
+                  <tbody>
+                    {conj.data.items.map((e) => (
+                      <tr key={e.id} className="clickable" onClick={() => nav(`/conjunctions/${e.id}`)}>
+                        <td><TierBadge tier={e.screening_tier} /></td>
+                        <td><Link to={`/conjunctions/${e.id}`}>{e.primary.name ?? e.primary.norad_id}</Link> <span className="faint">×</span> {e.secondary.name ?? e.secondary.norad_id}</td>
+                        <td className="nowrap">{fmtUTC(e.tca)} <span className="faint">{fmtRelative(e.tca)}</span></td>
+                        <td className="r">{fmtKm(e.miss_distance_km)}</td>
+                        <td className="r nowrap">{e.relative_speed_km_s.toFixed(2)} km/s</td>
+                        <td><PcStatus pc={e.pc} status={e.pc_status} note={e.pc_note} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Panel>
+        </div>
+        <Panel title="Recent orbital events" sub="Statistical candidates — require verification"
+          actions={<Link className="btn btn--sm" to="/intelligence/maneuvers">Review <Icon name="arrow" /></Link>}>
+          {events.isLoading ? <Loading /> : !events.data?.items.length ? <Empty title="No events detected" /> : (
+            <div className="stack" style={{ gap: 10 }}>
+              {events.data.items.map((e) => (
+                <div key={e.id}>
+                  <div className="row" style={{ justifyContent: 'space-between' }}>
+                    {e.norad_id ? <Link to={`/objects/${e.norad_id}`}>{e.name ?? e.norad_id}</Link> : <span>{e.evidence?.launch_designator}</span>}
+                    <span className="faint" style={{ fontSize: 'var(--fs-12)' }}>{fmtDate(e.event_time)}</span>
+                  </div>
+                  <div className="muted" style={{ fontSize: 'var(--fs-13)' }}>{e.label}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+        <Panel title="Re-entry watch" sub="Approximate windows — exponential-atmosphere model"
+          actions={<Link className="btn btn--sm" to="/reentry">Details <Icon name="arrow" /></Link>}>
+          {re.isLoading ? <Loading /> : !upcoming.length ? <Empty title="No measurable decays">No monitored object is decaying fast enough for a window estimate.</Empty> : (
+            <table className="table">
+              <thead><tr><th>Object</th><th className="r">Perigee</th><th>Window</th></tr></thead>
+              <tbody>{upcoming.map((r) => (
+                <tr key={r.norad_id}><td><Link to={`/objects/${r.norad_id}`}>{r.name ?? r.norad_id}</Link></td>
+                  <td className="r">{fmtInt(r.perigee_km)} km</td>
+                  <td className="nowrap">{fmtDate(r.window_start)} – {fmtDate(r.window_end)}</td></tr>))}</tbody>
+            </table>
+          )}
+        </Panel>
+        <Panel title="Recently updated objects" actions={<Link className="btn btn--sm" to="/catalog">Catalogue <Icon name="arrow" /></Link>}>
+          {recent.isLoading ? <Loading /> : (
+            <table className="table">
+              <thead><tr><th>Object</th><th>Regime</th><th>Element epoch</th></tr></thead>
+              <tbody>{recent.data?.items.map((o) => (
+                <tr key={o.norad_id}><td><Link to={`/objects/${o.norad_id}`}>{o.name ?? o.norad_id}</Link></td><td>{o.regime}</td>
+                  <td className="nowrap">{fmtRelative(o.latest_epoch)}</td></tr>))}</tbody>
+            </table>
+          )}
+        </Panel>
+        <Panel title="Data sources" actions={<Link className="btn btn--sm" to="/sources">Manage <Icon name="arrow" /></Link>}>
+          <dl className="kv">
+            {Object.entries(st.data?.last_ingestion ?? {}).map(([src, r]) => (
+              <div key={src} style={{ display: 'contents' }}>
+                <dt>{src}</dt>
+                <dd>{r.status} <span className="faint">{fmtRelative(r.time)}</span></dd>
+              </div>
+            ))}
+            <dt>Element sets stored</dt><dd>{fmtInt(st.data?.element_sets)}</dd>
+            <dt>Earth orientation</dt><dd>{st.data?.integrations.eop === 'applied' ? 'EOP applied' : 'not loaded (UT1≈UTC)'}</dd>
+            <dt>Space-Track</dt><dd>{st.data?.integrations.spacetrack ? 'configured' : 'not configured'}</dd>
+            <dt>AI provider</dt><dd>{st.data?.integrations.ai_provider ? 'configured' : 'offline analyst'}</dd>
+          </dl>
+        </Panel>
+      </div>
+    </div>
+  );
+}

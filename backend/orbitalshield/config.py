@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     # --- Platform ----------------------------------------------------------
     auto_update: bool = False            # periodic ingestion + analysis
     admin_token: str | None = None       # required for write endpoints if set
+    partner_token: str | None = None     # enables the partner risk-model endpoint (X-Partner-Token)
     public_api_keys: list[str] = Field(default_factory=list)
     require_api_key: bool = False
     rate_limit_per_minute: int = 240

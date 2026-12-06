@@ -27,7 +27,9 @@ router = APIRouter(prefix="/api/v1", dependencies=[Depends(require_api_key)])
 
 
 def _job(j: Job) -> dict:
-    return {"id": j.id, "kind": j.kind, "status": j.status, "progress": j.progress, "message": j.message,
+    live = jobs.live_progress(j.id) if j.status == "running" else None
+    return {"id": j.id, "kind": j.kind, "status": j.status, "progress": live if live is not None else j.progress,
+            "message": j.message,
             "created_at": j.created_at.isoformat(), "started_at": j.started_at.isoformat() if j.started_at else None,
             "finished_at": j.finished_at.isoformat() if j.finished_at else None, "params": j.params,
             "result": {k: v for k, v in (j.result or {}).items() if k != "traceback"}}

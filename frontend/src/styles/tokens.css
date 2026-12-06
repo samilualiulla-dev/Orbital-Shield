@@ -1,0 +1,52 @@
+/* OrbitalShield design tokens.
+   Dark aerospace console: navy-black surfaces, one cyan-blue accent, status colours reserved for state. */
+:root {
+  color-scheme: dark;
+
+  --bg-0: #070b13;      /* app background */
+  --bg-1: #0b1220;      /* panels / chart surface */
+  --bg-2: #101a2b;      /* raised, hover */
+  --bg-3: #16233a;      /* active, selected */
+  --line: #1a2639;
+  --line-strong: #27374f;
+
+  --text-1: #dce4ef;
+  --text-2: #93a1b6;    /* secondary — 6.4:1 on bg-1 */
+  --text-3: #66758c;    /* tertiary, non-essential */
+
+  --accent: #5ab0e6;
+  --accent-strong: #338ced;
+  --accent-dim: rgba(90, 176, 230, 0.14);
+
+  /* status (state only — never a data series) */
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+  --neutral: #8a94a6;
+
+  /* categorical (object categories, validated for CVD on --bg-1) */
+  --cat-payload: #338ced;
+  --cat-rocket: #e76624;
+  --cat-debris: #00a888;
+  --cat-inactive: #d28e05;
+  --cat-other: #8a94a6;
+
+  --font-ui: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-cond: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+
+  --fs-11: 0.6875rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-28: 1.75rem;
+  --fs-40: 2.5rem;
+
+  --r-1: 3px;
+  --r-2: 6px;
+  --sidebar-w: 228px;
+  --topbar-h: 52px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

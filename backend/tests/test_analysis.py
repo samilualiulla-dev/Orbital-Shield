@@ -185,3 +185,27 @@ def test_relative_series_has_minimum_near_tca(encounter):
     ser = conjunction.relative_distance_series(a, b, ref[0], 5, 1.0)
     d = np.array([x for x in ser["distance_km"]])
     assert d.min() >= ref[1] - 1e-4 and d.min() < ref[1] + 0.02  # series is rounded to 0.1 m
+
+
+def _fake_elsets(values, step_days=0.5):
+    t0 = utcnow()
+    keys = ["perigee_km", "apogee_km", "semi_major_axis_km", "period_min", "inclination", "eccentricity",
+            "raan", "mean_motion", "bstar"]
+    return [SimpleNamespace(epoch=t0 + timedelta(days=step_days * k), **{q: v for q in keys})
+            for k, v in enumerate(values)]
+
+
+def test_trend_assessment_distinguishes_step_trend_and_noise():
+    from orbitalshield.analysis.history import trends
+    rng = np.random.default_rng(3)
+    n = 40
+    noise = rng.normal(0, 0.01, n)
+    quiet = trends(_fake_elsets(7000 + noise))["semi_major_axis_km"]
+    assert quiet["assessment"] == "within fitting noise"
+    drift = trends(_fake_elsets(7000 - 0.05 * np.arange(n) + noise))["semi_major_axis_km"]
+    assert drift["assessment"] == "gradual trend"
+    step = trends(_fake_elsets(7000 + noise - 2.0 * (np.arange(n) >= 25)))["semi_major_axis_km"]
+    assert step["assessment"] == "step change"
+    assert step["observed_change"] == pytest.approx(-2.0, abs=0.05)
+    accel = trends(_fake_elsets(7000 - 0.002 * np.arange(n) ** 2 + noise))["semi_major_axis_km"]
+    assert accel["assessment"] == "rate change"
