@@ -1,52 +1,104 @@
 /* OrbitalShield design tokens.
-   Dark aerospace console: navy-black surfaces, one cyan-blue accent, status colours reserved for state. */
+   Graphite surfaces, one muted steel-blue accent used sparingly (selection, primary action,
+   focus), status colours reserved for state. JS mirror: src/lib/colors.ts. */
 :root {
   color-scheme: dark;
 
-  --bg-0: #070b13;      /* app background */
-  --bg-1: #0b1220;      /* panels / chart surface */
-  --bg-2: #101a2b;      /* raised, hover */
-  --bg-3: #16233a;      /* active, selected */
-  --line: #1a2639;
-  --line-strong: #27374f;
+  /* backgrounds and surfaces */
+  --app-bg: #0e1319;        /* page */
+  --app-bg-2: #111820;      /* sidebar, side rails, inset wells */
+  --surface: #171f28;       /* sections, panels */
+  --surface-raised: #1c2630;/* popovers, tooltips, modals */
+  --surface-2: #202a34;     /* controls, hover */
+  --selected: #202e3b;      /* selected row / nav item */
+  --space: #0a0f14;         /* 3D canvas */
 
-  --text-1: #dce4ef;
-  --text-2: #93a1b6;    /* secondary — 6.4:1 on bg-1 */
-  --text-3: #66758c;    /* tertiary, non-essential */
+  --border: #303b45;
+  --border-subtle: #27313a;
+  --divider: #222b34;
 
-  --accent: #5ab0e6;
-  --accent-strong: #338ced;
-  --accent-dim: rgba(90, 176, 230, 0.14);
+  /* text */
+  --text-1: #e2e7ec;        /* 13.4:1 on surface */
+  --text-2: #a3afba;        /* 7.4:1 */
+  --text-3: #7c8996;        /* 4.6:1 — labels, meta */
 
-  /* status (state only — never a data series) */
-  --good: #0aac23;
-  --warning: #fbb315;
-  --serious: #f18a59;
-  --critical: #dc3c3d;
-  --neutral: #8a94a6;
+  /* accent */
+  --accent: #7895ac;
+  --accent-hover: #8da8bc;
+  --accent-ink: #0e1319;    /* text on accent fill, 6:1 */
+  --accent-soft: rgba(120, 149, 172, 0.14);
+  --accent-ring: rgba(120, 149, 172, 0.35);
 
-  /* categorical (object categories, validated for CVD on --bg-1) */
-  --cat-payload: #338ced;
-  --cat-rocket: #e76624;
-  --cat-debris: #00a888;
-  --cat-inactive: #d28e05;
-  --cat-other: #8a94a6;
+  /* status — state only, never a data series; always with icon or label */
+  --success: #78a18d;
+  --warning: #c5a16a;
+  --serious: #cb8c69;
+  --critical: #c77f78;
+  --neutral: #8d9aa7;
+  --warning-soft: rgba(197, 161, 106, 0.09);
+  --warning-line: rgba(197, 161, 106, 0.28);
+  --critical-soft: rgba(199, 127, 120, 0.1);
+  --critical-line: rgba(199, 127, 120, 0.38);
+  --success-line: rgba(120, 161, 141, 0.38);
+  --serious-line: rgba(203, 140, 105, 0.4);
 
-  --font-ui: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-cond: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+  /* categorical (mirrors CAT in colors.ts) */
+  --cat-payload: #5399d1;
+  --cat-rocket: #cc8553;
+  --cat-debris: #04896a;
+  --cat-inactive: #a5679f;
+  --cat-other: #8d9aa7;
+
+  /* legacy aliases used across components */
+  --bg-0: var(--app-bg);
+  --bg-1: var(--surface);
+  --bg-2: var(--surface-2);
+  --bg-3: var(--selected);
+  --line: var(--border-subtle);
+  --line-strong: var(--border);
+  --accent-strong: var(--accent);
+  --accent-dim: var(--accent-soft);
+  --good: var(--success);
+
+  /* typography */
+  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-cond: var(--font-ui);
 
   --fs-11: 0.6875rem;
   --fs-12: 0.75rem;
   --fs-13: 0.8125rem;
   --fs-14: 0.875rem;
   --fs-16: 1rem;
+  --fs-18: 1.125rem;
   --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
   --fs-28: 1.75rem;
+  --fs-32: 2rem;
   --fs-40: 2.5rem;
 
+  /* spacing — 4 px scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* shape and depth */
   --r-1: 3px;
-  --r-2: 6px;
-  --sidebar-w: 228px;
-  --topbar-h: 52px;
+  --r-2: 5px;
+  --r-3: 8px;
+  --shadow-pop: 0 10px 28px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.02) inset;
+
+  /* layout */
+  --sidebar-w: 232px;
+  --topbar-h: 48px;
+
+  /* motion */
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --t-fast: 120ms;
+  --t-med: 200ms;
 }

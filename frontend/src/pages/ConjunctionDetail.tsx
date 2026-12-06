@@ -8,7 +8,7 @@ import { CategoryDot, QualityBadges, TierBadge } from '@/components/ui/Badges';
 import { Icon } from '@/components/ui/Icon';
 import { Metric, PageHead, Panel, Provenance } from '@/components/ui/Panel';
 import { ErrorState, Loading } from '@/components/ui/States';
-import { TIER } from '@/lib/colors';
+import { PAIR, TIER } from '@/lib/colors';
 import { fmtKm, fmtNum, fmtPc, fmtRelative, fmtUTC } from '@/lib/format';
 
 interface Detail extends ConjunctionEvent {
@@ -29,21 +29,21 @@ function Geometry({ d }: { d: Detail }) {
   const timeRef = useRef(new Date(d.tca).getTime());
   const prop = usePropagator(undefined);
   const orbits = useMemo(() => [
-    { points: toScene(d.trajectories?.primary_teme_km), color: '#338ced' },
-    { points: toScene(d.trajectories?.secondary_teme_km), color: '#e76624' },
+    { points: toScene(d.trajectories?.primary_teme_km), color: PAIR.a },
+    { points: toScene(d.trajectories?.secondary_teme_km), color: PAIR.b },
   ], [d]);
   const st = d.details.state_teme;
   const p1 = st ? toScene([st.r1])[0] : undefined;
   const p2 = st ? toScene([st.r2])[0] : undefined;
-  const markers = p1 && p2 ? [{ pos: p1, color: '#338ced' }, { pos: p2, color: '#e76624' }] : undefined;
+  const markers = p1 && p2 ? [{ pos: p1, color: PAIR.a }, { pos: p2, color: PAIR.b }] : undefined;
   return (
     <div style={{ position: 'relative', height: 360 }}>
       <EarthScene objs={null} prop={prop} timeRef={timeRef} visible={() => false} selectedIndex={-1} onSelect={() => {}} showShells={false}
         orbits={orbits} markers={markers} focus={p1} compact />
       <div className="canvas-overlay">
         <div className="overlay-card">
-          <div className="row" style={{ gap: 6 }}><span className="swatch" style={{ background: '#338ced' }} />{d.primary.name ?? d.primary.norad_id}</div>
-          <div className="row" style={{ gap: 6 }}><span className="swatch" style={{ background: '#e76624' }} />{d.secondary.name ?? d.secondary.norad_id}</div>
+          <div className="row" style={{ gap: 6 }}><span className="swatch" style={{ background: PAIR.a }} />{d.primary.name ?? d.primary.norad_id}</div>
+          <div className="row" style={{ gap: 6 }}><span className="swatch" style={{ background: PAIR.b }} />{d.secondary.name ?? d.secondary.norad_id}</div>
           <div>Half an orbit either side of TCA; dots mark both objects at TCA. Drag to rotate, scroll to zoom.</div>
         </div>
       </div>
@@ -61,7 +61,7 @@ function RicBar({ ric }: { ric: Detail['ric_km'] }) {
           <span className="muted">{k}</span>
           <div style={{ position: 'relative', height: 10, background: 'var(--bg-0)', borderRadius: 2 }}>
             <div style={{ position: 'absolute', left: '50%', top: -2, bottom: -2, width: 1, background: 'var(--line-strong)' }} />
-            <div style={{ position: 'absolute', top: 0, bottom: 0, background: '#5ab0e6', borderRadius: 2,
+            <div style={{ position: 'absolute', top: 0, bottom: 0, background: 'var(--accent)', borderRadius: 2,
               left: v >= 0 ? '50%' : `${50 - (Math.abs(v) / max) * 50}%`, width: `${(Math.abs(v) / max) * 50}%` }} />
           </div>
           <span style={{ textAlign: 'right' }}>{v >= 0 ? '+' : '−'}{fmtKm(Math.abs(v))}</span>
@@ -106,7 +106,7 @@ export default function ConjunctionDetail() {
       </Panel>
 
       <div className="grid grid-2" style={{ marginTop: 16 }}>
-        <Panel title="Separation around TCA" sub="SGP4-predicted distance, ±20 minutes, 5 s sampling">
+        <Panel title="Separation around TCA" sub="SGP4-predicted distance in km, ±20 minutes around TCA, 5 s sampling">
           {series.length ? <TimeSeriesChart data={series} series={[{ key: 'd', label: 'Separation' }]} unit="km" height={260}
             markers={[{ t: d.tca, label: 'TCA', color: TIER[tier].color }]} yDomain={[0, 'auto']} /> : <p className="muted">Trajectory data not available for imported CDM events.</p>}
         </Panel>
@@ -152,7 +152,7 @@ export default function ConjunctionDetail() {
                   <div className="row"><CategoryDot category={o.summary.category} /><span className="badge">{o.summary.regime}</span></div>
                   {o.quality && <QualityBadges labels={o.quality.labels} reasons={o.quality.reasons} />}
                   <dl className="kv">
-                    <dt>NORAD / designator</dt><dd>{o.summary.norad_id} / {o.summary.intl_designator ?? '—'}</dd>
+                    <dt>NORAD / designator</dt><dd className="mono">{o.summary.norad_id} / {o.summary.intl_designator ?? '—'}</dd>
                     <dt>Perigee × apogee</dt><dd>{fmtNum(o.summary.perigee_km, 0)} × {fmtNum(o.summary.apogee_km, 0)} km, {fmtNum(o.summary.inclination, 2)}°</dd>
                     <dt>Element set used</dt><dd>{fmtUTC(d.element_epochs[role])} UTC {spans && <span className="faint">({fmtNum(spans[role], 2)} d before TCA)</span>}</dd>
                   </dl>

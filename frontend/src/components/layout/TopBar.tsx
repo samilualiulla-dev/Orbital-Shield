@@ -45,7 +45,7 @@ function GlobalSearch() {
     <div className="global-search" ref={box} role="search">
       <Icon name="search" />
       <input
-        value={q} placeholder="Search NORAD ID, name or designator  ( / )" aria-label="Search the catalogue"
+        value={q} placeholder="Search NORAD ID, name or designator" aria-label="Search the catalogue (shortcut /)"
         onChange={(e) => { setQ(e.target.value); setOpen(true); setIdx(0); }}
         onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
@@ -58,13 +58,14 @@ function GlobalSearch() {
           if (e.key === 'Escape') setOpen(false);
         }}
       />
+      <kbd aria-hidden="true">/</kbd>
       {open && term.length >= 2 && (
         <div className="search-results" role="listbox">
           {res.isLoading && <div className="state">Searching…</div>}
           {!res.isLoading && items.length === 0 && <div className="state">No objects match “{term}”.</div>}
           {items.map((o, i) => (
             <button key={o.norad_id} role="option" aria-selected={i === idx} onMouseEnter={() => setIdx(i)} onClick={() => go(o)}>
-              <span className="muted">{o.norad_id}</span>
+              <span className="faint mono">{o.norad_id}</span>
               <span>{o.name ?? '—'}</span>
               <span className="row faint" style={{ gap: 6 }}>
                 <span className="swatch" style={{ background: CATEGORY[o.category]?.color }} />{o.regime}
@@ -137,6 +138,7 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
         {st.data?.newest_epoch && <span className="faint">newest element {fmtRelative(st.data.newest_epoch)}</span>}
       </Link>
       <Notifications unread={st.data?.unread_notifications ?? 0} />
+      <span className="topbar__sep" aria-hidden="true" />
       <UtcClock />
     </header>
   );

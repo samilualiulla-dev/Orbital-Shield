@@ -5,9 +5,9 @@ import { BarList, ScatterPlot } from '@/components/charts/Charts';
 import { QualityBadges } from '@/components/ui/Badges';
 import { DataTable } from '@/components/ui/DataTable';
 import { Icon } from '@/components/ui/Icon';
-import { PageHead, Panel } from '@/components/ui/Panel';
+import { PageHead, Panel, Readout } from '@/components/ui/Panel';
 import { Empty, ErrorState, Loading } from '@/components/ui/States';
-import { REGIME_COLOR } from '@/lib/colors';
+import { CAT, REGIME_COLOR } from '@/lib/colors';
 import { fmtInt, fmtNum, fmtRelative } from '@/lib/format';
 
 interface Item { key: string; name: string; operator: string; service: string; members: number; by_method: Record<string, number> }
@@ -30,13 +30,13 @@ function List() {
   return (
     <div className="grid grid-3">
       {q.data.map((c) => (
-        <button key={c.key} className="panel" style={{ textAlign: 'left', padding: 14, cursor: 'pointer' }} onClick={() => nav(`/constellations/${c.key}`)}>
+        <button key={c.key} className="panel card-link" onClick={() => nav(`/constellations/${c.key}`)}>
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <h2 className="panel__title" style={{ fontSize: 'var(--fs-20)' }}>{c.name}</h2>
-            <Icon name="arrow" size={16} />
+            <h2 className="panel__title" style={{ fontSize: 'var(--fs-16)' }}>{c.name}</h2>
+            <span className="faint"><Icon name="arrow" size={15} /></span>
           </div>
-          <div className="muted">{c.operator}, {c.service.toLowerCase()}</div>
-          <div className="stat__value" style={{ marginTop: 10 }}>{fmtInt(c.members)}</div>
+          <div className="faint" style={{ fontSize: 'var(--fs-13)' }}>{[c.operator, c.service].filter((x) => x && x !== '—').join(', ')}</div>
+          <div className="stat__value" style={{ marginTop: 12 }}>{fmtInt(c.members)}<small>members</small></div>
           <div className="row" style={{ marginTop: 8 }}>
             {Object.entries(c.by_method).map(([m, n]) => <span key={m} className={`badge ${m === 'name-pattern' ? 'badge--warning' : ''}`}>{fmtInt(n)} {METHOD_LABEL[m] ?? m}</span>)}
           </div>
@@ -56,19 +56,21 @@ function DetailView({ k }: { k: string }) {
   return (
     <div className="stack">
       <div className="row"><Link to="/constellations" className="muted">← All constellations</Link></div>
-      <div className="grid grid-4">
-        <Panel title="Members"><div className="stat__value">{fmtInt(d.stats.members)}</div></Panel>
-        <Panel title="Median altitude"><div className="stat__value">{d.stats.altitude_km ? fmtInt(d.stats.altitude_km.median) : '—'}<small>km</small></div>
-          {d.stats.altitude_km && <div className="stat__label">range {fmtInt(d.stats.altitude_km.min)}–{fmtInt(d.stats.altitude_km.max)} km</div>}</Panel>
+      <div className="grid const-top">
+        <div className="readout readout--stack">
+          <Readout label="Members" value={fmtInt(d.stats.members)} />
+          <Readout label="Median altitude" value={<>{d.stats.altitude_km ? fmtInt(d.stats.altitude_km.median) : '—'}<small>km</small></>}
+            note={d.stats.altitude_km ? `range ${fmtInt(d.stats.altitude_km.min)}–${fmtInt(d.stats.altitude_km.max)} km` : undefined} />
+        </div>
         <Panel title="How membership was assigned">
           <div className="stack" style={{ gap: 4 }}>{Object.entries(d.stats.assignment_methods).map(([m, n]) => <div key={m}>{fmtInt(n)} {METHOD_LABEL[m] ?? m}</div>)}</div>
           {d.stats.assignment_methods['name-pattern'] && <p className="faint" style={{ fontSize: 'var(--fs-12)', marginTop: 6 }}>Name-based assignments are unverified.</p>}
         </Panel>
-        <Panel title="By regime"><BarList items={Object.entries(d.stats.by_regime).map(([r, n]) => ({ key: r, label: r, value: n, color: REGIME_COLOR[r] ?? '#8a94a6' }))} /></Panel>
+        <Panel title="By regime"><BarList items={Object.entries(d.stats.by_regime).map(([r, n]) => ({ key: r, label: r, value: n, color: REGIME_COLOR[r] ?? CAT.gray }))} /></Panel>
       </div>
       <div className="grid grid-2">
         <Panel title="Orbital distribution" sub="Mean altitude versus inclination of each member">
-          <ScatterPlot groups={[{ label: d.info.name, color: '#338ced', points: pts }]} x="alt" y="inc" xLabel="Mean altitude (km)" yLabel="Inclination (°)" height={300} />
+          <ScatterPlot groups={[{ label: d.info.name, color: CAT.blue, points: pts }]} x="alt" y="inc" xLabel="Mean altitude (km)" yLabel="Inclination (°)" height={300} />
         </Panel>
         <Panel title="Orbital shells" sub="Members grouped by rounded inclination and altitude" flush>
           <table className="table"><thead><tr><th className="r">Inclination</th><th className="r">Altitude</th><th className="r">Members</th></tr></thead>

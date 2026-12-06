@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { qs } from '@/api/client';
 import { useApi } from '@/api/hooks';
 import { BarList, Heatmap, NumericLineChart, TimeSeriesChart } from '@/components/charts/Charts';
-import { PageHead, Panel, Provenance } from '@/components/ui/Panel';
+import { PageHead, Panel, Provenance, Readout } from '@/components/ui/Panel';
 import { Empty, ErrorState, Loading } from '@/components/ui/States';
 import { REGIME_COLOR, REGIME_ORDER, TYPE_COLOR, TYPE_ORDER } from '@/lib/colors';
+
+/** Radar cross-section size classes are ordinal: one hue, light (large) to dark (small). */
+const SIZE_RAMP = ['#A9C0D2', '#7895AC', '#506B80'];
 import { fmtInt, fmtUTC } from '@/lib/format';
 
 interface Summary {
@@ -45,15 +48,13 @@ export default function Debris() {
     <div className="page">
       <PageHead title="Debris Analysis" desc="Population of the tracked environment by object type and orbital regime, where objects spend their time, and how the population changed."
         actions={<Provenance items={[['As of', `${fmtUTC(s.generated_at)} UTC`], ['Object types', s.type_source ?? 'not loaded']]} />} />
-      <div className="grid grid-4">
-        <Panel title="Tracked on orbit"><div className="stat__value">{fmtInt(s.tracked_on_orbit)}</div></Panel>
-        <Panel title="Catalogued debris"><div className="stat__value">{fmtInt(s.by_type.DEBRIS ?? 0)}</div>
-          <div className="stat__label">{s.tracked_on_orbit ? Math.round(((s.by_type.DEBRIS ?? 0) / s.tracked_on_orbit) * 100) : 0}% of tracked objects</div></Panel>
-        <Panel title="Rocket bodies"><div className="stat__value">{fmtInt(s.by_type['ROCKET BODY'] ?? 0)}</div></Panel>
-        <Panel title="Payloads, active / inactive">
-          <div className="stat__value">{fmtInt(s.payload_status.active)}<small>/ {fmtInt(s.payload_status.inactive)}</small></div>
-          <div className="stat__label">{s.payload_status.unknown ? `${fmtInt(s.payload_status.unknown)} with unknown status` : 'from SATCAT status codes'}</div>
-        </Panel>
+      <div className="readout">
+        <Readout label="Tracked on orbit" value={fmtInt(s.tracked_on_orbit)} />
+        <Readout label="Catalogued debris" value={fmtInt(s.by_type.DEBRIS ?? 0)}
+          note={`${s.tracked_on_orbit ? Math.round(((s.by_type.DEBRIS ?? 0) / s.tracked_on_orbit) * 100) : 0}% of tracked objects`} />
+        <Readout label="Rocket bodies" value={fmtInt(s.by_type['ROCKET BODY'] ?? 0)} />
+        <Readout label="Payloads, active / inactive" value={<>{fmtInt(s.payload_status.active)}<small>/ {fmtInt(s.payload_status.inactive)}</small></>}
+          note={s.payload_status.unknown ? `${fmtInt(s.payload_status.unknown)} with unknown status` : 'from SATCAT status codes'} />
       </div>
       <div className="grid grid-2" style={{ marginTop: 16 }}>
         <Panel title="Objects by type">
@@ -89,7 +90,7 @@ export default function Debris() {
         </Panel>
         <Panel title="Size categories" sub="Radar cross-section classes where published">
           {s.size_categories.available_for ? (
-            <BarList total={s.size_categories.available_for} items={['LARGE', 'MEDIUM', 'SMALL'].filter((k) => s.size_categories.counts[k]).map((k, i) => ({ key: k, label: k.toLowerCase(), value: s.size_categories.counts[k], color: ['#338ced', '#e76624', '#00a888'][i] }))} />
+            <BarList total={s.size_categories.available_for} items={['LARGE', 'MEDIUM', 'SMALL'].filter((k) => s.size_categories.counts[k]).map((k, i) => ({ key: k, label: k.toLowerCase(), value: s.size_categories.counts[k], color: SIZE_RAMP[i] }))} />
           ) : <Empty title="No size information">The loaded sources publish no radar cross-section data for these objects, so no size classes are shown.</Empty>}
           <p className="faint" style={{ fontSize: 'var(--fs-12)', marginTop: 8 }}>{s.size_categories.note} Known for {fmtInt(s.size_categories.available_for)} of {fmtInt(s.tracked_on_orbit)} objects.</p>
         </Panel>

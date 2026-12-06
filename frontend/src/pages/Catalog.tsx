@@ -38,9 +38,9 @@ export default function Catalog() {
       sort, order, limit, offset: page * limit })}`, { keepPrevious: true });
 
   const cols: Column<ObjectSummary>[] = [
-    { key: 'norad_id', header: 'NORAD', sortable: true, render: (o) => o.norad_id },
+    { key: 'norad_id', header: 'NORAD', sortable: true, render: (o) => <span className="mono">{o.norad_id}</span> },
     { key: 'name', header: 'Name', sortable: true, render: (o) => <span>{o.name ?? '—'}</span> },
-    { key: 'intl', header: 'Int. designator', render: (o) => <span className="muted">{o.intl_designator ?? '—'}</span> },
+    { key: 'intl', header: 'Int. designator', render: (o) => <span className="muted mono">{o.intl_designator ?? '—'}</span> },
     { key: 'cat', header: 'Category', render: (o) => <CategoryDot category={o.category} /> },
     { key: 'regime', header: 'Regime', render: (o) => o.regime ?? '—' },
     { key: 'perigee_km', header: 'Perigee', align: 'right', sortable: true, render: (o) => `${fmtInt(o.perigee_km)} km` },

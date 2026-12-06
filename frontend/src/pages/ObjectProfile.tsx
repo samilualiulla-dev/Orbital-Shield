@@ -66,8 +66,8 @@ export default function ObjectProfile() {
           <Panel title="Orbital elements" sub="Catalogue mean elements (SGP4 theory)">
             {e ? (
               <>
-                <dl className="kv">
-                  <dt>Epoch</dt><dd>{fmtUTC(e.epoch, true)} UTC <span className="faint">{fmtRelative(e.epoch)}</span></dd>
+                <dl className="kv kv--data">
+                  <dt>Epoch</dt><dd>{fmtUTC(e.epoch, true)} UTC<div className="faint" style={{ fontFamily: 'var(--font-ui)' }}>{fmtRelative(e.epoch)}</div></dd>
                   <dt>Inclination</dt><dd>{e.inclination.toFixed(4)}°</dd>
                   <dt>Eccentricity</dt><dd>{e.eccentricity.toFixed(7)}</dd>
                   <dt>Mean motion</dt><dd>{e.mean_motion.toFixed(8)} rev/day</dd>
@@ -86,7 +86,7 @@ export default function ObjectProfile() {
           <div className="stack">
             <Panel title="Current position" sub="SGP4 prediction, refreshed every 10 s">
               {st.data?.available ? (
-                <dl className="kv">
+                <dl className="kv kv--data">
                   <dt>Latitude / longitude</dt><dd>{fmtNum(st.data.geodetic.lat_deg, 3)}°, {fmtNum(st.data.geodetic.lon_deg, 3)}°</dd>
                   <dt>Altitude</dt><dd>{fmtNum(st.data.geodetic.alt_km, 2)} km</dd>
                   <dt>Speed</dt><dd>{fmtNum(st.data.speed_km_s, 3)} km/s</dd>
@@ -126,7 +126,7 @@ export default function ObjectProfile() {
               <table className="table"><thead><tr><th>Tier</th><th>With</th><th>TCA</th><th className="r">Miss</th></tr></thead>
                 <tbody>{ev.data.conjunctions.map((c) => (
                   <tr key={c.id}><td><TierBadge tier={c.tier} /></td><td><Link to={`/objects/${c.other}`}>{c.other}</Link></td>
-                    <td><Link to={`/conjunctions/${c.id}`}>{fmtUTC(c.tca)}</Link></td><td className="r">{fmtKm(c.miss_km)}</td></tr>))}</tbody></table>
+                    <td><Link className="mono" to={`/conjunctions/${c.id}`}>{fmtUTC(c.tca)}</Link></td><td className="r">{fmtKm(c.miss_km)}</td></tr>))}</tbody></table>
             )}
           </Panel>
           <Panel title="Orbital events">
@@ -143,7 +143,7 @@ export default function ObjectProfile() {
               <table className="table">
                 <thead><tr><th>Epoch (UTC)</th><th>Source</th><th className="r">n (rev/d)</th><th className="r">e</th><th className="r">i (°)</th><th className="r">RAAN (°)</th><th className="r">B*</th><th className="r">Perigee</th><th className="r">Apogee</th></tr></thead>
                 <tbody>{els.data?.items.map((x) => (
-                  <tr key={x.id}><td className="nowrap">{fmtUTC(x.epoch, true)}</td><td className="faint">{x.source}</td><td className="r">{x.mean_motion.toFixed(6)}</td>
+                  <tr key={x.id}><td className="nowrap mono">{fmtUTC(x.epoch, true)}</td><td className="faint">{x.source}</td><td className="r">{x.mean_motion.toFixed(6)}</td>
                     <td className="r">{x.eccentricity.toFixed(6)}</td><td className="r">{x.inclination.toFixed(4)}</td><td className="r">{x.raan.toFixed(3)}</td>
                     <td className="r">{x.bstar.toExponential(2)}</td><td className="r">{fmtInt(x.perigee_km)}</td><td className="r">{fmtInt(x.apogee_km)}</td></tr>))}</tbody>
               </table>

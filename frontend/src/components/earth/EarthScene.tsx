@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, Line, OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { CATEGORY } from '@/lib/colors';
+import { CATEGORY, UI } from '@/lib/colors';
 import { EARTH_R, gmst, sunDirectionScene } from './coords';
 import { earthTexture } from './earthTexture';
 
@@ -73,7 +73,7 @@ void main() {
   vec3 c = texture2D(map, vUv).rgb;
   float d = dot(normalize(vN), normalize(sunDir));
   float lit = smoothstep(-0.18, 0.22, d);
-  gl_FragColor = vec4(c * (0.38 + 0.72 * lit), 1.0);
+  gl_FragColor = vec4(c * (0.42 + 0.66 * lit), 1.0);
   #include <colorspace_fragment>
 }`;
 const atmoVert = /* glsl */ `
@@ -81,7 +81,7 @@ varying vec3 vN; varying vec3 vV;
 void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
 const atmoFrag = /* glsl */ `
 varying vec3 vN; varying vec3 vV;
-void main() { float f = pow(1.0 - abs(dot(vN, vV)), 3.0); gl_FragColor = vec4(0.35, 0.62, 0.95, f * 0.55); }`;
+void main() { float f = pow(1.0 - abs(dot(vN, vV)), 4.0); gl_FragColor = vec4(0.56, 0.66, 0.76, f * 0.24); }`;
 
 const pointVert = /* glsl */ `
 attribute vec3 color; attribute float size; attribute float vis;
@@ -98,7 +98,7 @@ void main() {
   if (vVis < 0.5) discard;
   vec2 c = gl_PointCoord - 0.5; float r = length(c);
   if (r > 0.5) discard;
-  gl_FragColor = vec4(vColor, smoothstep(0.5, 0.32, r));
+  gl_FragColor = vec4(vColor, 0.95 * smoothstep(0.5, 0.4, r));
   #include <colorspace_fragment>
 }`;
 
@@ -119,9 +119,9 @@ function Earth({ timeRef }: { timeRef: MutableRefObject<number> }) {
       <mesh ref={mesh}>
         <sphereGeometry args={[EARTH_R, 128, 64]} />
         {tex ? <shaderMaterial vertexShader={earthVert} fragmentShader={earthFrag} uniforms={uniforms} />
-          : <meshBasicMaterial color="#0d1b2e" />}
+          : <meshBasicMaterial color={UI.surface} />}
       </mesh>
-      <mesh scale={1.025}>
+      <mesh scale={1.016}>
         <sphereGeometry args={[EARTH_R, 64, 32]} />
         <shaderMaterial vertexShader={atmoVert} fragmentShader={atmoFrag} transparent depthWrite={false} side={THREE.BackSide} blending={THREE.AdditiveBlending} />
       </mesh>
@@ -130,9 +130,9 @@ function Earth({ timeRef }: { timeRef: MutableRefObject<number> }) {
 }
 
 const SHELLS = [
-  { alt: 2000, label: 'LEO limit · 2 000 km', color: '#338ced' },
-  { alt: 20200, label: 'MEO · GNSS 20 200 km', color: '#e76624' },
-  { alt: 35786, label: 'GEO · 35 786 km', color: '#00a888' },
+  { alt: 2000, label: 'LEO limit, 2 000 km', color: UI.text3 },
+  { alt: 20200, label: 'GNSS MEO, 20 200 km', color: UI.text3 },
+  { alt: 35786, label: 'GEO, 35 786 km', color: UI.text3 },
 ];
 
 function RegionRings({ show }: { show: boolean }) {
@@ -150,9 +150,9 @@ function RegionRings({ show }: { show: boolean }) {
     <group>
       {rings.map((s) => (
         <group key={s.alt}>
-          <Line points={s.pts} color={s.color} lineWidth={1} transparent opacity={0.35} dashed dashSize={0.4} gapSize={0.3} />
+          <Line points={s.pts} color={s.color} lineWidth={1} transparent opacity={0.3} dashed dashSize={0.25} gapSize={0.35} />
           <Html position={[s.r * 0.707, 0, s.r * 0.707]} style={{ pointerEvents: 'none' }}>
-            <div style={{ color: s.color, fontSize: 11, whiteSpace: 'nowrap', opacity: 0.8, transform: 'translate(6px,-50%)' }}>{s.label}</div>
+            <div style={{ color: s.color, fontSize: 11, whiteSpace: 'nowrap', opacity: 0.9, fontFamily: 'IBM Plex Mono, monospace', transform: 'translate(6px,-50%)' }}>{s.label}</div>
           </Html>
         </group>
       ))}
@@ -291,15 +291,15 @@ function ObjectPoints({ objs, prop, visible, selectedIndex, onPick, onHover, tim
       <points geometry={geom} material={mat} frustumCulled={false} />
       <mesh ref={selRef} visible={false}>
         <ringGeometry args={[0.9, 1.15, 40]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.95} depthTest={false} />
+        <meshBasicMaterial color={UI.text1} transparent opacity={0.9} depthTest={false} />
       </mesh>
     </group>
   );
 }
 
-export function OrbitPath({ points, color = '#e8eef6' }: { points: [number, number, number][]; color?: string }) {
+export function OrbitPath({ points, color = UI.text2 }: { points: [number, number, number][]; color?: string }) {
   if (points.length < 2) return null;
-  return <Line points={points} color={color} lineWidth={1.4} transparent opacity={0.85} />;
+  return <Line points={points} color={color} lineWidth={1.2} transparent opacity={0.8} />;
 }
 
 function FocusCamera({ focus, controls }: { focus: [number, number, number]; controls: MutableRefObject<OrbitControlsImpl | null> }) {
@@ -338,7 +338,7 @@ export function EarthScene(props: EarthSceneProps) {
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
       <Canvas camera={{ position: compact ? [0, 9, 26] : [4, 10, 24], fov: 42, near: 0.01, far: 2000 }}
-        dpr={[1, 2]} gl={{ antialias: true }} style={{ background: '#03060c' }} aria-label="3D view of Earth and tracked objects">
+        dpr={[1, 2]} gl={{ antialias: true }} style={{ background: UI.space }} aria-label="3D view of Earth and tracked objects">
         <Earth timeRef={timeRef} />
         <RegionRings show={showShells} />
         {objs && <ObjectPoints objs={objs} prop={prop} visible={visible} selectedIndex={selectedIndex} onPick={onSelect}

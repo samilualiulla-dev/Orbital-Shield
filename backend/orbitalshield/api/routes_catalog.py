@@ -67,7 +67,7 @@ def status(s: Session = Depends(get_session)):
         "element_sets": elsets,
         "newest_epoch": newest.isoformat() if newest else None,
         "median_epoch": median.isoformat() if median else None,
-        "last_ingestion": {k: {"dataset": v.dataset, "status": v.status, "time": v.started_at.isoformat(),
+        "last_ingestion": {k: {"dataset": v.dataset, "status": v.status, "time": (v.finished_at or v.started_at).isoformat(),
                                "message": v.message} for k, v in last_runs.items()},
         "last_screening": None if not last_conj else {
             "id": last_conj.id, "time": last_conj.started_at.isoformat(), "events": last_conj.events_found,

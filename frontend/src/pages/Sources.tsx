@@ -102,7 +102,7 @@ export default function SourcesPage() {
               <thead><tr><th>Dataset</th><th>Last status</th><th>Last request</th><th>Next allowed</th></tr></thead>
               <tbody>{s.celestrak.datasets.map((d) => (
                 <tr key={d.dataset} title={d.last_message ?? ''}><td>{d.dataset}</td><td>{statusBadge(d.last_status)}</td>
-                  <td className="faint">{d.last_time ? fmtRelative(d.last_time) : '—'}</td><td className="faint">{d.next_allowed ? fmtUTC(d.next_allowed) : 'now'}</td></tr>))}</tbody>
+                  <td className="faint">{d.last_time ? fmtRelative(d.last_time) : '—'}</td><td className="faint mono">{d.next_allowed ? fmtUTC(d.next_allowed) : 'now'}</td></tr>))}</tbody>
             </table>
           </div>
         </Panel>
@@ -124,7 +124,7 @@ export default function SourcesPage() {
           <table className="table">
             <thead><tr><th>Time (UTC)</th><th>Source</th><th>Dataset</th><th>Status</th><th className="r">HTTP</th><th className="r">Valid</th><th className="r">Rejected</th><th className="r">New objects</th><th className="r">New element sets</th><th>Message</th></tr></thead>
             <tbody>{s.log.map((r) => (
-              <tr key={r.id}><td className="nowrap">{fmtUTC(r.started_at)}</td><td>{r.source}</td><td>{r.dataset}</td><td>{statusBadge(r.status)}</td>
+              <tr key={r.id}><td className="nowrap mono">{fmtUTC(r.started_at)}</td><td>{r.source}</td><td>{r.dataset}</td><td>{statusBadge(r.status)}</td>
                 <td className="r faint">{r.http_status ?? '—'}</td><td className="r">{fmtInt(r.valid)}</td><td className="r">{fmtInt(r.invalid)}</td>
                 <td className="r">{fmtInt(r.new_objects)}</td><td className="r">{fmtInt(r.new_element_sets)}</td>
                 <td className="muted" style={{ fontSize: 'var(--fs-12)', maxWidth: 420 }}>{r.message}</td></tr>))}</tbody>

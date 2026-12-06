@@ -5,6 +5,7 @@ import { ScatterPlot, TimeSeriesChart } from '@/components/charts/Charts';
 import { Panel } from '@/components/ui/Panel';
 import { Empty, ErrorState, Loading } from '@/components/ui/States';
 import { fmtNum, fmtUTC } from '@/lib/format';
+import { CAT, UI } from '@/lib/colors';
 
 interface Trend {
   label: string; slope_per_day: number; slope_ci95: [number, number]; noise_sigma: number; span_days: number;
@@ -56,7 +57,7 @@ export function ObjectHistory({ norad }: { norad: number }) {
       return r;
     });
   }, [h.data]);
-  const markers = (h.data?.events ?? []).map((e) => ({ t: e.time, label: e.kind === 'maneuver_candidate' ? 'manoeuvre?' : 'anomaly', color: e.kind === 'maneuver_candidate' ? '#f18a59' : '#fbb315' }));
+  const markers = (h.data?.events ?? []).map((e) => ({ t: e.time, label: e.kind === 'maneuver_candidate' ? 'manoeuvre?' : 'anomaly', color: e.kind === 'maneuver_candidate' ? UI.serious : UI.warning }));
 
   if (h.isLoading) return <Loading />;
   if (h.isError) return <ErrorState error={h.error} />;
@@ -108,9 +109,9 @@ export function ObjectHistory({ norad }: { norad: number }) {
         {res.isLoading ? <Loading /> : residAll.length < 2 ? <p className="muted">Not enough consecutive element sets.</p> : (
           <div className="grid grid-2">
             <ScatterPlot height={240} x="dt" y="r" xLabel="Propagation span (days)" yLabel="Residual (km)" groups={[
-              { label: 'In-track', color: '#338ced', points: resid.map((r) => ({ x: r.dt_days, y: Math.abs(r.ric_km[1]), name: fmtUTC(r.epoch_to) })) },
-              { label: 'Radial', color: '#e76624', points: resid.map((r) => ({ x: r.dt_days, y: Math.abs(r.ric_km[0]), name: fmtUTC(r.epoch_to) })) },
-              { label: 'Cross-track', color: '#00a888', points: resid.map((r) => ({ x: r.dt_days, y: Math.abs(r.ric_km[2]), name: fmtUTC(r.epoch_to) })) },
+              { label: 'In-track', color: CAT.blue, points: resid.map((r) => ({ x: r.dt_days, y: Math.abs(r.ric_km[1]), name: fmtUTC(r.epoch_to) })) },
+              { label: 'Radial', color: CAT.copper, points: resid.map((r) => ({ x: r.dt_days, y: Math.abs(r.ric_km[0]), name: fmtUTC(r.epoch_to) })) },
+              { label: 'Cross-track', color: CAT.teal, points: resid.map((r) => ({ x: r.dt_days, y: Math.abs(r.ric_km[2]), name: fmtUTC(r.epoch_to) })) },
             ]} />
             <div className="stack" style={{ gap: 8 }}>
               {res.data?.growth_model ? (

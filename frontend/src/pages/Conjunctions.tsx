@@ -109,7 +109,7 @@ export default function Conjunctions() {
     { key: 'tier', header: 'Tier', render: (e) => <TierBadge tier={e.screening_tier} /> },
     { key: 'a', header: 'Object A', render: (e) => <Link to={`/objects/${e.primary.norad_id}`} onClick={(ev) => ev.stopPropagation()}>{e.primary.name ?? e.primary.norad_id}</Link> },
     { key: 'b', header: 'Object B', render: (e) => <Link to={`/objects/${e.secondary.norad_id}`} onClick={(ev) => ev.stopPropagation()}>{e.secondary.name ?? e.secondary.norad_id}</Link> },
-    { key: 'tca', header: 'TCA (UTC)', sortable: true, render: (e) => <span className="nowrap">{fmtUTC(e.tca, true)} <span className="faint">{fmtRelative(e.tca)}</span></span> },
+    { key: 'tca', header: 'TCA (UTC)', sortable: true, render: (e) => <span className="nowrap"><span className="mono">{fmtUTC(e.tca, true)}</span> <span className="faint">{fmtRelative(e.tca)}</span></span> },
     { key: 'miss', header: 'Min. separation', align: 'right', sortable: true, render: (e) => fmtKm(e.miss_distance_km) },
     { key: 'radial', header: 'Radial', align: 'right', render: (e) => fmtKm(Math.abs(e.ric_km.radial)) },
     { key: 'speed', header: 'Rel. velocity', align: 'right', sortable: true, render: (e) => `${e.relative_speed_km_s.toFixed(2)} km/s` },

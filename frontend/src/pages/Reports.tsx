@@ -36,7 +36,7 @@ function ReportView({ id }: { id: number }) {
           {c.conjunctions.events.length ? (
             <table className="table"><thead><tr><th>Tier</th><th>Objects</th><th>TCA</th><th className="r">Miss</th><th>Pc</th></tr></thead>
               <tbody>{c.conjunctions.events.slice(0, 15).map((e: any) => (
-                <tr key={e.id}><td><TierBadge tier={e.tier} /></td><td>{e.primary_name ?? e.primary} × {e.secondary_name ?? e.secondary}</td><td>{fmtUTC(e.tca)}</td>
+                <tr key={e.id}><td><TierBadge tier={e.tier} /></td><td>{e.primary_name ?? e.primary} × {e.secondary_name ?? e.secondary}</td><td className="mono nowrap">{fmtUTC(e.tca)}</td>
                   <td className="r">{fmtKm(e.miss_km)}</td><td>{e.pc !== null ? `${e.pc.toExponential(1)} (${e.pc_status})` : 'unavailable'}</td></tr>))}</tbody></table>
           ) : <p className="muted" style={{ padding: 14 }}>No close approaches in this period.</p>}
         </Panel>
@@ -83,7 +83,7 @@ export default function Reports() {
             {list.isLoading ? <Loading /> : !list.data?.length ? <Empty title="No reports yet">Generate a daily report to start.</Empty> : (
               <table className="table"><tbody>{list.data.map((r) => (
                 <tr key={r.id} className={`clickable ${active === r.id ? 'selected' : ''}`} onClick={() => setSel(r.id)}>
-                  <td>#{r.id} {r.kind}</td><td className="faint">{fmtUTC(r.created_at)}</td><td>{r.data_mode === 'demo' && <span className="badge badge--synthetic">demo</span>}</td></tr>))}</tbody></table>
+                  <td>#{r.id} {r.kind}</td><td className="faint mono nowrap">{fmtUTC(r.created_at)}</td><td>{r.data_mode === 'demo' && <span className="badge badge--synthetic">demo</span>}</td></tr>))}</tbody></table>
             )}
           </Panel>
         </div>

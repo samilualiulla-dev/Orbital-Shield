@@ -8,7 +8,7 @@ import { EarthScene, usePropagator } from '@/components/earth/EarthScene';
 import { useVisualCatalog } from '@/components/earth/useVisualCatalog';
 import { PcStatus, TierBadge } from '@/components/ui/Badges';
 import { Icon } from '@/components/ui/Icon';
-import { PageHead, Panel, Provenance } from '@/components/ui/Panel';
+import { PageHead, Panel, Provenance, Readout } from '@/components/ui/Panel';
 import { Empty, ErrorState, Loading } from '@/components/ui/States';
 import { CATEGORY, CATEGORY_ORDER, TYPE_COLOR, TYPE_ORDER } from '@/lib/colors';
 import { fmtDate, fmtInt, fmtKm, fmtRelative, fmtUTC } from '@/lib/format';
@@ -36,26 +36,31 @@ function MiniEarth() {
     return c;
   }, [vc.objs]);
   return (
-    <Panel title="Orbital environment now" sub="Live SGP4 positions of the catalogue in the inertial frame. Click an object to open it in Orbital View."
-      actions={<Link className="btn btn--sm" to="/orbital-view">Open Orbital View <Icon name="arrow" /></Link>} flush>
-      <div style={{ position: 'relative', height: 430 }}>
-        {vc.isError ? <ErrorState error={vc.error} /> : vc.objs ? (
-          <EarthScene objs={vc.objs} prop={prop} timeRef={timeRef} visible={() => true} selectedIndex={-1} compact autoRotate
-            onSelect={(i) => i !== null && nav(`/orbital-view?select=${vc.objs!.norad[i]}`)} />
-        ) : <Loading label="Loading catalogue for the 3D view…" />}
-        <div className="canvas-overlay">
-          <div className="overlay-card">
-            {CATEGORY_ORDER.filter((k) => counts[k]).map((k) => (
-              <div key={k} className="row" style={{ gap: 6 }}><span className="swatch" style={{ background: CATEGORY[k].color }} />{CATEGORY[k].label} <span className="faint">{fmtInt(counts[k])}</span></div>
-            ))}
-          </div>
+    <section className="ov__globe" aria-label="Orbital environment now">
+      {vc.isError ? <ErrorState error={vc.error} /> : vc.objs ? (
+        <EarthScene objs={vc.objs} prop={prop} timeRef={timeRef} visible={() => true} selectedIndex={-1} compact autoRotate
+          onSelect={(i) => i !== null && nav(`/orbital-view?select=${vc.objs!.norad[i]}`)} />
+      ) : <Loading label="Loading catalogue for the 3D view…" />}
+      <div className="canvas-overlay">
+        <div className="overlay-card" style={{ padding: '10px 12px' }}>
+          <div style={{ color: 'var(--text-1)', fontWeight: 500, marginBottom: 2 }}>Orbital environment now</div>
+          <div className="faint" style={{ marginBottom: 8, maxWidth: 260 }}>SGP4 positions in the inertial frame. Click an object to open it.</div>
+          {CATEGORY_ORDER.filter((k) => counts[k]).map((k) => (
+            <div key={k} className="row" style={{ gap: 7, justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+              <span className="row" style={{ gap: 7, flexWrap: 'nowrap' }}><span className="swatch" style={{ background: CATEGORY[k].color }} />{CATEGORY[k].label}</span>
+              <span className="faint mono">{fmtInt(counts[k])}</span>
+            </div>
+          ))}
         </div>
       </div>
-    </Panel>
+      <div className="ov__globe-bar">
+        <Link className="btn btn--sm" to="/orbital-view">Open Orbital View <Icon name="arrow" /></Link>
+      </div>
+    </section>
   );
 }
 
-function FreshnessPanel() {
+function Freshness() {
   const f = useApi<{ total: number }>(['fresh', 'fresh'], `/objects${qs({ freshness: 'fresh', limit: 1 })}`);
   const a = useApi<{ total: number }>(['fresh', 'aging'], `/objects${qs({ freshness: 'aging', limit: 1 })}`);
   const o = useApi<{ total: number }>(['fresh', 'outdated'], `/objects${qs({ freshness: 'outdated', limit: 1 })}`);
@@ -63,12 +68,13 @@ function FreshnessPanel() {
   return (
     <>
       <StackBar parts={[
-        { key: 'f', label: 'Fresh', value: f.data.total, color: 'var(--good)' },
+        { key: 'f', label: 'Fresh', value: f.data.total, color: 'var(--success)' },
         { key: 'a', label: 'Aging', value: a.data.total, color: 'var(--warning)' },
         { key: 'o', label: 'Outdated', value: o.data.total, color: 'var(--serious)' },
       ]} />
-      <p className="faint" style={{ fontSize: 'var(--fs-12)', marginTop: 8 }}>
-        Age of each object's newest element set (LEO: fresh ≤ 3 d, outdated &gt; 7 d; higher orbits 7 / 21 d). Freshness is not positional accuracy.
+      <p className="muted" style={{ fontSize: 'var(--fs-12)', marginTop: 10, lineHeight: 1.5 }}>
+        Age of each object's newest element set. LEO: fresh up to 3 days, outdated after 7; higher orbits 7 and 21 days.
+        Freshness describes the data, not positional accuracy.
       </p>
     </>
   );
@@ -116,107 +122,125 @@ export default function Overview() {
   if (st.data?.data_mode.mode === 'empty') return <EmptyOnboarding />;
 
   const total = pop.data?.tracked_on_orbit ?? 0;
+  const tiers = conj.data?.tier_counts ?? {};
+  const debris = pop.data?.by_type.DEBRIS;
   const upcoming = (re.data?.estimates ?? []).filter((r) => r.nominal && new Date(r.nominal).getTime() > Date.now() - 86400000).slice(0, 5);
+  const hasTypes = !!pop.data && Object.keys(pop.data.by_type).length > 0 && !pop.data.by_type.UNSPECIFIED;
   return (
     <div className="page">
       <PageHead title="Overview" desc="State of the tracked orbital environment, upcoming close approaches and recent changes."
         actions={<Provenance items={[['Newest element set', st.data?.newest_epoch ? fmtRelative(st.data.newest_epoch) : null],
           ['Last screening', st.data?.last_screening ? fmtRelative(st.data.last_screening.time) : 'not run']]} />} />
-      <div className="grid grid-3">
-        <div className="span-2"><MiniEarth /></div>
-        <div className="stack">
-          <Panel title="Tracked on orbit" sub={pop.data && Object.keys(pop.data.by_type).length && !pop.data.by_type.UNSPECIFIED ? 'By object type (SATCAT)' : 'Object types need SATCAT data'}>
-            {pop.data ? (
-              <>
-                <div className="stat"><div className="stat__value">{fmtInt(total)}</div></div>
-                <div style={{ marginTop: 12 }}>
-                  <BarList total={total} items={TYPE_ORDER.filter((t) => pop.data!.by_type[t]).map((t) => ({ key: t, label: t.toLowerCase(), value: pop.data!.by_type[t], color: TYPE_COLOR[t] }))} />
-                </div>
-              </>
-            ) : <Loading />}
-          </Panel>
-          <Panel title="Data freshness"><FreshnessPanel /></Panel>
-        </div>
 
-        <div className="span-2">
-          <Panel title="Closest predicted approaches"
-            sub={conj.data?.run ? `Screening window ${fmtUTC(conj.data.run.window[0])} – ${fmtUTC(conj.data.run.window[1])} UTC, ${fmtInt(conj.data.run.objects)} objects, threshold ${conj.data.run.params.threshold_km} km` : undefined}
-            actions={<Link className="btn btn--sm" to="/conjunctions">All {conj.data?.total ?? ''} events <Icon name="arrow" /></Link>} flush>
-            {conj.isLoading ? <Loading /> : !conj.data?.items.length ? (
-              <Empty title="No screening results yet">Run a conjunction screening from Conjunction Analysis.</Empty>
-            ) : (
-              <div className="table-wrap">
-                <table className="table">
-                  <thead><tr><th>Tier</th><th>Objects</th><th>TCA (UTC)</th><th className="r">Miss distance</th><th className="r">Rel. speed</th><th>Pc</th></tr></thead>
-                  <tbody>
-                    {conj.data.items.map((e) => (
-                      <tr key={e.id} className="clickable" onClick={() => nav(`/conjunctions/${e.id}`)}>
-                        <td><TierBadge tier={e.screening_tier} /></td>
-                        <td><Link to={`/conjunctions/${e.id}`}>{e.primary.name ?? e.primary.norad_id}</Link> <span className="faint">×</span> {e.secondary.name ?? e.secondary.norad_id}</td>
-                        <td className="nowrap">{fmtUTC(e.tca)} <span className="faint">{fmtRelative(e.tca)}</span></td>
-                        <td className="r">{fmtKm(e.miss_distance_km)}</td>
-                        <td className="r nowrap">{e.relative_speed_km_s.toFixed(2)} km/s</td>
-                        <td><PcStatus pc={e.pc} status={e.pc_status} note={e.pc_note} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Panel>
+      <div className="readout" style={{ marginBottom: 'var(--sp-4)' }}>
+        <Readout label="Tracked on orbit" value={pop.data ? fmtInt(total) : '—'} note={hasTypes ? 'objects with element sets' : 'object types need SATCAT'} />
+        <Readout label="Active payloads" value={pop.data ? fmtInt(pop.data.payload_status.active) : '—'}
+          note={pop.data ? `${fmtInt(pop.data.payload_status.inactive)} inactive, ${fmtInt(pop.data.payload_status.unknown)} unknown` : undefined} />
+        <Readout label="Debris" value={debris !== undefined ? fmtInt(debris) : '—'} note={debris !== undefined && total ? `${Math.round((100 * debris) / total)}% of tracked objects` : undefined} />
+        <Readout label="Close approaches" value={conj.data ? fmtInt(conj.data.total) : '—'}
+          note={conj.data?.run ? `${tiers.CRITICAL ?? 0} critical, ${tiers.HIGH ?? 0} high` : 'no screening yet'} />
+        <Readout label="Orbital event candidates" value={events.data ? fmtInt(events.data.total) : '—'} note="require verification" />
+        <Readout label="Re-entry estimates" value={re.data ? fmtInt(re.data.estimates.length) : '—'} note="approximate windows" />
+      </div>
+
+      <div className="ov" style={{ marginBottom: 'var(--sp-4)' }}>
+        <MiniEarth />
+        <div className="ov__side">
+          <section>
+            <div className="section-label">Tracked by object type <span>{hasTypes ? 'SATCAT' : 'needs SATCAT'}</span></div>
+            {pop.data ? (
+              <BarList total={total} items={TYPE_ORDER.filter((t) => pop.data!.by_type[t]).map((t) => ({ key: t, label: t.charAt(0) + t.slice(1).toLowerCase(), value: pop.data!.by_type[t], color: TYPE_COLOR[t] }))} />
+            ) : <Loading />}
+          </section>
+          <section>
+            <div className="section-label">Data freshness</div>
+            <Freshness />
+          </section>
+          <section>
+            <div className="section-label">Data sources <Link to="/sources" style={{ fontSize: 'var(--fs-12)' }}>Manage</Link></div>
+            <dl className="kv">
+              {Object.entries(st.data?.last_ingestion ?? {}).map(([src, r]) => (
+                <div key={src} style={{ display: 'contents' }}>
+                  <dt>{src}</dt>
+                  <dd>{r.status} <span className="faint">{fmtRelative(r.time)}</span></dd>
+                </div>
+              ))}
+              <dt>Element sets</dt><dd className="mono">{fmtInt(st.data?.element_sets)}</dd>
+              <dt>Earth orientation</dt><dd>{st.data?.integrations.eop === 'applied' ? 'EOP applied' : 'not loaded (UT1≈UTC)'}</dd>
+              <dt>Space-Track</dt><dd>{st.data?.integrations.spacetrack ? 'configured' : 'not configured'}</dd>
+              <dt>AI provider</dt><dd>{st.data?.integrations.ai_provider ? 'configured' : 'offline analyst'}</dd>
+            </dl>
+          </section>
         </div>
-        <Panel title="Recent orbital events" sub="Statistical candidates — require verification"
+      </div>
+
+      <div className="ov__lower" style={{ marginBottom: 'var(--sp-4)' }}>
+        <Panel title="Closest predicted approaches"
+          sub={conj.data?.run ? `Window ${fmtUTC(conj.data.run.window[0])} to ${fmtUTC(conj.data.run.window[1])} UTC, ${fmtInt(conj.data.run.objects)} objects, threshold ${conj.data.run.params.threshold_km} km` : undefined}
+          actions={<Link className="btn btn--sm" to="/conjunctions">All {conj.data?.total ?? ''} events <Icon name="arrow" /></Link>} flush>
+          {conj.isLoading ? <Loading /> : !conj.data?.items.length ? (
+            <Empty title="No screening results yet">Run a conjunction screening from Conjunction Analysis.</Empty>
+          ) : (
+            <div className="table-wrap">
+              <table className="table table--nowrap">
+                <thead><tr><th>Tier</th><th>Objects</th><th>TCA (UTC)</th><th className="r">Miss distance</th><th className="r">Rel. speed</th><th>Pc</th></tr></thead>
+                <tbody>
+                  {conj.data.items.map((e) => (
+                    <tr key={e.id} className="clickable" onClick={() => nav(`/conjunctions/${e.id}`)}>
+                      <td><TierBadge tier={e.screening_tier} /></td>
+                      <td><Link to={`/conjunctions/${e.id}`}>{e.primary.name ?? e.primary.norad_id}</Link> <span className="faint">×</span> {e.secondary.name ?? e.secondary.norad_id}</td>
+                      <td className="nowrap"><span className="mono">{fmtUTC(e.tca)}</span> <span className="faint">{fmtRelative(e.tca)}</span></td>
+                      <td className="r">{fmtKm(e.miss_distance_km)}</td>
+                      <td className="r nowrap">{e.relative_speed_km_s.toFixed(2)} km/s</td>
+                      <td><PcStatus pc={e.pc} status={e.pc_status} note={e.pc_note} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Panel>
+        <Panel title="Recent orbital events" sub="Statistical candidates, not confirmed events"
           actions={<Link className="btn btn--sm" to="/intelligence/maneuvers">Review <Icon name="arrow" /></Link>}>
           {events.isLoading ? <Loading /> : !events.data?.items.length ? <Empty title="No events detected" /> : (
-            <div className="stack" style={{ gap: 10 }}>
+            <div className="event-list">
               {events.data.items.map((e) => (
                 <div key={e.id}>
-                  <div className="row" style={{ justifyContent: 'space-between' }}>
+                  <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
                     {e.norad_id ? <Link to={`/objects/${e.norad_id}`}>{e.name ?? e.norad_id}</Link> : <span>{e.evidence?.launch_designator}</span>}
-                    <span className="faint" style={{ fontSize: 'var(--fs-12)' }}>{fmtDate(e.event_time)}</span>
+                    <span className="faint mono" style={{ fontSize: 'var(--fs-12)' }}>{fmtDate(e.event_time)}</span>
                   </div>
-                  <div className="muted" style={{ fontSize: 'var(--fs-13)' }}>{e.label}</div>
+                  <div className="muted" style={{ fontSize: 'var(--fs-12)' }}>{e.label}</div>
                 </div>
               ))}
             </div>
           )}
         </Panel>
+      </div>
 
-        <Panel title="Re-entry watch" sub="Approximate windows — exponential-atmosphere model"
-          actions={<Link className="btn btn--sm" to="/reentry">Details <Icon name="arrow" /></Link>}>
+      <div className="grid grid-2">
+        <Panel title="Re-entry watch" sub="Approximate windows from an exponential-atmosphere model"
+          actions={<Link className="btn btn--sm" to="/reentry">Details <Icon name="arrow" /></Link>} flush>
           {re.isLoading ? <Loading /> : !upcoming.length ? <Empty title="No measurable decays">No monitored object is decaying fast enough for a window estimate.</Empty> : (
-            <table className="table">
-              <thead><tr><th>Object</th><th className="r">Perigee</th><th>Window</th></tr></thead>
+            <div className="table-wrap"><table className="table table--nowrap">
+              <thead><tr><th>Object</th><th className="r">Perigee</th><th>Window (UTC)</th></tr></thead>
               <tbody>{upcoming.map((r) => (
                 <tr key={r.norad_id}><td><Link to={`/objects/${r.norad_id}`}>{r.name ?? r.norad_id}</Link></td>
                   <td className="r">{fmtInt(r.perigee_km)} km</td>
-                  <td className="nowrap">{fmtDate(r.window_start)} – {fmtDate(r.window_end)}</td></tr>))}</tbody>
-            </table>
+                  <td className="nowrap mono">{fmtDate(r.window_start)} – {fmtDate(r.window_end)}</td></tr>))}</tbody>
+            </table></div>
           )}
         </Panel>
-        <Panel title="Recently updated objects" actions={<Link className="btn btn--sm" to="/catalog">Catalogue <Icon name="arrow" /></Link>}>
+        <Panel title="Recently updated objects" actions={<Link className="btn btn--sm" to="/catalog">Catalogue <Icon name="arrow" /></Link>} flush>
           {recent.isLoading ? <Loading /> : (
-            <table className="table">
-              <thead><tr><th>Object</th><th>Regime</th><th>Element epoch</th></tr></thead>
+            <div className="table-wrap"><table className="table table--nowrap">
+              <thead><tr><th>Object</th><th>NORAD</th><th>Regime</th><th>Element epoch</th></tr></thead>
               <tbody>{recent.data?.items.map((o) => (
-                <tr key={o.norad_id}><td><Link to={`/objects/${o.norad_id}`}>{o.name ?? o.norad_id}</Link></td><td>{o.regime}</td>
+                <tr key={o.norad_id}><td><Link to={`/objects/${o.norad_id}`}>{o.name ?? o.norad_id}</Link></td>
+                  <td className="mono faint">{o.norad_id}</td><td>{o.regime}</td>
                   <td className="nowrap">{fmtRelative(o.latest_epoch)}</td></tr>))}</tbody>
-            </table>
+            </table></div>
           )}
-        </Panel>
-        <Panel title="Data sources" actions={<Link className="btn btn--sm" to="/sources">Manage <Icon name="arrow" /></Link>}>
-          <dl className="kv">
-            {Object.entries(st.data?.last_ingestion ?? {}).map(([src, r]) => (
-              <div key={src} style={{ display: 'contents' }}>
-                <dt>{src}</dt>
-                <dd>{r.status} <span className="faint">{fmtRelative(r.time)}</span></dd>
-              </div>
-            ))}
-            <dt>Element sets stored</dt><dd>{fmtInt(st.data?.element_sets)}</dd>
-            <dt>Earth orientation</dt><dd>{st.data?.integrations.eop === 'applied' ? 'EOP applied' : 'not loaded (UT1≈UTC)'}</dd>
-            <dt>Space-Track</dt><dd>{st.data?.integrations.spacetrack ? 'configured' : 'not configured'}</dd>
-            <dt>AI provider</dt><dd>{st.data?.integrations.ai_provider ? 'configured' : 'offline analyst'}</dd>
-          </dl>
         </Panel>
       </div>
     </div>

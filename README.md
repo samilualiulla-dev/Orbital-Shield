@@ -193,6 +193,7 @@ PUT /api/v1/conjunctions/{id}/partner-assessment    # заголовок X-Partn
 - SGP4: Vallado, Crawford, Hujsak, Kelso, *Revisiting Spacetrack Report #3* (2006); Python-библиотека `sgp4` (Brandon Rhodes), `satellite.js`.
 - Данные: CelesTrak (T.S. Kelso), Space-Track.org (18th/19th SDS).
 - Карта Земли: Natural Earth через пакет `world-atlas`.
+- Шрифты: IBM Plex Sans и IBM Plex Mono (SIL Open Font License).
 - Методы Pc: Foster & Estes (1992), Chan (2008), Alfano (2005).
 
-Подробности методов — в [`docs/METHODS.md`](docs/METHODS.md), API — в [`docs/API.md`](docs/API.md).
+Подробности методов — в [`docs/METHODS.md`](docs/METHODS.md), API — в [`docs/API.md`](docs/API.md), дизайн-система — в [`docs/DESIGN.md`](docs/DESIGN.md).

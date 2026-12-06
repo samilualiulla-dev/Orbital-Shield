@@ -9,13 +9,14 @@ import { CategoryDot, QualityBadges } from '@/components/ui/Badges';
 import { Icon } from '@/components/ui/Icon';
 import { Provenance } from '@/components/ui/Panel';
 import { Empty, ErrorState, Loading } from '@/components/ui/States';
-import { CATEGORY, CATEGORY_ORDER, REGIME_ORDER } from '@/lib/colors';
+import { CATEGORY, CATEGORY_ORDER, REGIME_ORDER, UI } from '@/lib/colors';
 import { fmtInt, fmtNum, fmtRelative, fmtUTC } from '@/lib/format';
 
 const SPEEDS = [1, 10, 60, 300, 1800];
 const RANGE_BEFORE_H = 72;
 const RANGE_AFTER_H = 168;
-const COMPARE_COLORS = ['#e8eef6', '#e24d8b', '#9887ef'];
+/** Orbit lines of compared objects: light tints so they read over the point cloud. */
+const COMPARE_COLORS = [UI.text1, '#D3A6CB', '#A9C9B9'];
 
 interface Track { t: string[]; teme_km: ([number, number, number] | [null, null, null])[]; element_epoch: string }
 interface State {
@@ -99,7 +100,7 @@ function SelectedPanel({ norad, simTime, follow, setFollow, showOrbit, setShowOr
       <div>
         <div className="side-title">{future ? 'Predicted state (model output)' : 'Propagated state'} at {fmtUTC(new Date(simTime).toISOString(), true)}</div>
         {s?.available ? (
-          <dl className="kv">
+          <dl className="kv kv--data">
             <dt>Altitude</dt><dd>{fmtNum(s.geodetic.alt_km, 1)} km</dd>
             <dt>Latitude / longitude</dt><dd>{fmtNum(s.geodetic.lat_deg, 2)}°, {fmtNum(s.geodetic.lon_deg, 2)}°</dd>
             <dt>Speed</dt><dd>{fmtNum(s.speed_km_s, 3)} km/s</dd>
@@ -112,7 +113,7 @@ function SelectedPanel({ norad, simTime, follow, setFollow, showOrbit, setShowOr
       <div>
         <div className="side-title">Mean elements (catalogue)</div>
         {o.latest_elements ? (
-          <dl className="kv">
+          <dl className="kv kv--data">
             <dt>Perigee × apogee</dt><dd>{fmtInt(o.perigee_km)} × {fmtInt(o.apogee_km)} km</dd>
             <dt>Inclination</dt><dd>{fmtNum(o.inclination, 3)}°</dd>
             <dt>Eccentricity</dt><dd>{o.latest_elements.eccentricity.toFixed(6)}</dd>
@@ -278,7 +279,7 @@ export default function OrbitalView() {
               <div><b style={{ color: 'var(--text-1)' }}>{fmtInt(nVisible)}</b> of {fmtInt(objs?.norad.length)} objects shown</div>
               <div>{vc.data?.data_mode === 'demo' ? 'Synthetic demonstration objects' : 'Catalogue element sets'}{prop.ready ? '' : ', preparing propagation…'}</div>
             </div>
-            {future && <div className="overlay-card" style={{ color: '#f4d48a' }}>Future time: positions are model predictions, not observations.</div>}
+            {future && <div className="overlay-card" style={{ color: UI.warning }}>Future time: positions are model predictions, not observations.</div>}
           </div>
           {compare.map((n) => <ComparedOrbit key={n} norad={n} simTime={clock.display} onPoints={onComparePoints} />)}
         </div>

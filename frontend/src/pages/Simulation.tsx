@@ -9,18 +9,24 @@ import { ObjectPicker } from '@/components/ui/ObjectPicker';
 import { PageHead, Panel } from '@/components/ui/Panel';
 import { ErrorState, Loading } from '@/components/ui/States';
 import { fmtNum } from '@/lib/format';
+import { CAT, UI } from '@/lib/colors';
 
 type Exp = 'compare' | 'maneuver' | 'relative';
 interface ObjSpec { mode: 'catalogue' | 'synthetic'; norad: number | null; synth: Record<string, number> }
 const DEFAULT_SYNTH = { altitude_km: 450, inclination: 51.6, eccentricity: 0.0005, raan: 0, arg_of_pericenter: 0, mean_anomaly: 0, bstar: 0.0002 };
 const MODEL_LABEL: Record<string, string> = { sgp4: 'SGP4', kepler: 'Two-body', j2: 'Two-body + J2', j2drag: 'J2 + drag' };
-const MODEL_COLOR: Record<string, string> = { sgp4: '#338ced', kepler: '#e76624', j2: '#00a888', j2drag: '#d28e05' };
+const MODEL_COLOR: Record<string, string> = { sgp4: CAT.blue, kepler: CAT.copper, j2: CAT.teal, j2drag: CAT.mauve };
+
+const PARAM_LABEL: Record<string, string> = {
+  altitude_km: 'Altitude (km)', inclination: 'Inclination (°)', eccentricity: 'Eccentricity', raan: 'RAAN (°)',
+  arg_of_pericenter: 'Arg. of perigee (°)', mean_anomaly: 'Mean anomaly (°)', bstar: 'B* (1/ER)',
+};
 
 function ObjectInput({ label, spec, set }: { label: string; spec: ObjSpec; set: (s: ObjSpec) => void }) {
   const det = useApi<ObjectDetail>(['object', spec.norad], spec.mode === 'catalogue' && spec.norad ? `/objects/${spec.norad}` : null);
   return (
-    <fieldset style={{ border: '1px solid var(--line)', borderRadius: 6, padding: 12 }}>
-      <legend className="muted" style={{ padding: '0 6px' }}>{label}</legend>
+    <fieldset className="param-group">
+      <legend>{label}</legend>
       <div className="chips" style={{ marginBottom: 10 }}>
         <button className="chip" aria-pressed={spec.mode === 'catalogue'} onClick={() => set({ ...spec, mode: 'catalogue' })}>Catalogue object</button>
         <button className="chip" aria-pressed={spec.mode === 'synthetic'} onClick={() => set({ ...spec, mode: 'synthetic' })}>Synthetic test object</button>
@@ -31,10 +37,10 @@ function ObjectInput({ label, spec, set }: { label: string; spec: ObjSpec; set: 
           {spec.norad && <div className="muted" style={{ marginTop: 6 }}>Selected: <b style={{ color: 'var(--text-1)' }}>{det.data?.name ?? spec.norad}</b> ({spec.norad}){det.data?.is_synthetic ? ' — demo object' : ''}</div>}
         </>
       ) : (
-        <div className="form-row">
+        <div className="form-grid">
           {Object.entries(spec.synth).map(([k, v]) => (
             <div className="field" key={k}>
-              <label htmlFor={`${label}-${k}`}>{k.replace(/_/g, ' ')}</label>
+              <label htmlFor={`${label}-${k}`}>{PARAM_LABEL[k] ?? k.replace(/_/g, ' ')}</label>
               <input id={`${label}-${k}`} className="input" type="number" step="any" value={v} onChange={(e) => set({ ...spec, synth: { ...spec.synth, [k]: Number(e.target.value) } })} />
             </div>
           ))}
@@ -87,18 +93,18 @@ export default function Simulation() {
         ))}
       </div>
       <div className="grid grid-3">
-        <Panel title="Set-up" className="span-1">
+        <Panel title="Experiment set-up" sub="Inputs are not stored" className="span-1 panel--inset">
           <div className="stack">
             <ObjectInput label={exp === 'relative' ? 'Object A' : 'Object'} spec={a} set={setA} />
             {exp === 'relative' && <ObjectInput label="Object B" spec={b} set={setB} />}
-            <div className="form-row">
+            <div className="form-grid">
               <div className="field"><label htmlFor="h">Duration (h)</label><input id="h" className="input" type="number" min={1} max={240} value={hours} onChange={(e) => setHours(Number(e.target.value))} /></div>
               <div className="field"><label htmlFor="s">Step (s)</label><input id="s" className="input" type="number" min={5} max={3600} value={step} onChange={(e) => setStep(Number(e.target.value))} /></div>
               {exp === 'compare' && <div className="field"><label htmlFor="bc">Cd·A/m (m²/kg)</label><input id="bc" className="input" type="number" step="0.001" min={0} max={1} value={bc} onChange={(e) => setBc(Number(e.target.value))} /></div>}
               {exp === 'maneuver' && <div className="field"><label htmlFor="bt">Burn after (min)</label><input id="bt" className="input" type="number" min={0} value={burn} onChange={(e) => setBurn(Number(e.target.value))} /></div>}
             </div>
             {exp === 'maneuver' && (
-              <div className="form-row">
+              <div className="form-grid form-grid--3">
                 {['Radial', 'In-track', 'Cross-track'].map((l, i) => (
                   <div className="field" key={l}><label htmlFor={`dv${i}`}>Δv {l} (m/s)</label>
                     <input id={`dv${i}`} className="input" type="number" step="0.1" value={dv[i]} onChange={(e) => setDv(dv.map((x, k) => (k === i ? Number(e.target.value) : x)))} /></div>
@@ -147,11 +153,11 @@ export default function Simulation() {
             <>
               <Panel title="Separation from the unperturbed trajectory" sub={`Δv ${fmtNum(d.dv_magnitude_m_s, 2)} m/s at ${d.burn_time.slice(0, 16).replace('T', ' ')} UTC`}>
                 <TimeSeriesChart height={240} unit="km" digits={2} data={d.t.map((t: string, i: number) => ({ t, sep: d.separation_km[i], r: d.relative_ric_km[i][0], it: d.relative_ric_km[i][1], c: d.relative_ric_km[i][2] }))}
-                  series={[{ key: 'sep', label: 'Total' }, { key: 'r', label: 'Radial' }, { key: 'it', label: 'In-track' }, { key: 'c', label: 'Cross-track' }]} markers={[{ t: d.burn_time, label: 'burn', color: '#5ab0e6' }]} />
+                  series={[{ key: 'sep', label: 'Total' }, { key: 'r', label: 'Radial' }, { key: 'it', label: 'In-track' }, { key: 'c', label: 'Cross-track' }]} markers={[{ t: d.burn_time, label: 'burn', color: UI.accent }]} />
               </Panel>
               <Panel title="Altitude: baseline and after the burn">
                 <TimeSeriesChart height={220} unit="km" digits={2} data={d.t.map((t: string, i: number) => ({ t, base: d.baseline.altitude_km[i], man: d.maneuvered.altitude_km[i] }))}
-                  series={[{ key: 'base', label: 'Baseline' }, { key: 'man', label: 'After burn' }]} markers={[{ t: d.burn_time, label: 'burn', color: '#5ab0e6' }]} />
+                  series={[{ key: 'base', label: 'Baseline' }, { key: 'man', label: 'After burn' }]} markers={[{ t: d.burn_time, label: 'burn', color: UI.accent }]} />
               </Panel>
               <Panel title="Assumptions"><ul className="muted" style={{ margin: 0, paddingLeft: 18 }}>{d.assumptions.map((x: string) => <li key={x}>{x}</li>)}</ul></Panel>
             </>

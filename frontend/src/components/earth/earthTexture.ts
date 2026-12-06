@@ -24,15 +24,15 @@ export function earthTexture(): Promise<THREE.CanvasTexture> {
     const px = (lon: number) => ((lon + 180) / 360) * W;
     const py = (lat: number) => ((90 - lat) / 180) * H;
 
-    ctx.fillStyle = '#081322';
+    ctx.fillStyle = '#0d161e';
     ctx.fillRect(0, 0, W, H);
 
     // graticule
-    ctx.strokeStyle = 'rgba(120, 160, 210, 0.10)';
+    ctx.strokeStyle = 'rgba(160, 176, 192, 0.06)';
     ctx.lineWidth = 1.2;
     for (let lon = -180; lon <= 180; lon += 15) { ctx.beginPath(); ctx.moveTo(px(lon), 0); ctx.lineTo(px(lon), H); ctx.stroke(); }
     for (let lat = -75; lat <= 75; lat += 15) { ctx.beginPath(); ctx.moveTo(0, py(lat)); ctx.lineTo(W, py(lat)); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(120, 160, 210, 0.22)';
+    ctx.strokeStyle = 'rgba(160, 176, 192, 0.13)';
     ctx.beginPath(); ctx.moveTo(0, py(0)); ctx.lineTo(W, py(0)); ctx.stroke();
 
     const drawRing = (ring: number[][]) => {
@@ -46,7 +46,7 @@ export function earthTexture(): Promise<THREE.CanvasTexture> {
     };
 
     const landGeo = feature(land, (land.objects as any).land) as any;
-    ctx.fillStyle = '#17283f';
+    ctx.fillStyle = '#1c2630';
     ctx.beginPath();
     for (const f of landGeo.features ?? [landGeo]) {
       const g = f.geometry ?? f;
@@ -56,15 +56,15 @@ export function earthTexture(): Promise<THREE.CanvasTexture> {
     ctx.fill('evenodd');
 
     const borders = mesh(countries, (countries.objects as any).countries, (a: any, b: any) => a !== b) as any;
-    ctx.strokeStyle = 'rgba(140, 175, 215, 0.28)';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = 'rgba(168, 182, 196, 0.16)';
+    ctx.lineWidth = 1.0;
     ctx.beginPath();
     for (const line of borders.coordinates) drawRing(line);
     ctx.stroke();
 
     const coast = mesh(land, (land.objects as any).land) as any;
-    ctx.strokeStyle = 'rgba(150, 190, 235, 0.55)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(176, 192, 207, 0.42)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     for (const line of coast.coordinates) drawRing(line);
     ctx.stroke();

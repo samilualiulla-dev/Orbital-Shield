@@ -22,7 +22,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, sort, onSort, 
 }) {
   return (
     <div className="table-wrap" style={{ maxHeight }}>
-      <table className="table">
+      <table className="table table--nowrap">
         {caption && <caption className="visually-hidden">{caption}</caption>}
         <thead>
           <tr>

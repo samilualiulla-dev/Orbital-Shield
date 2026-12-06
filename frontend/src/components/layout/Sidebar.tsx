@@ -29,9 +29,10 @@ const GROUPS: { label: string; items: { to: string; label: string; icon: string;
 export function Logo() {
   return (
     <svg className="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="6" fill="#338ced" />
-      <ellipse cx="16" cy="16" rx="13" ry="5.2" fill="none" stroke="#9fb3cc" strokeWidth="1.3" transform="rotate(-28 16 16)" />
-      <circle cx="26.6" cy="10.6" r="1.9" fill="#e8eef6" />
+      <circle cx="16" cy="16" r="6.2" fill="none" stroke="#a3afba" strokeWidth="1.4" />
+      <path d="M11.6 13.2a6.2 6.2 0 0 1 8.8 0" fill="none" stroke="#7895ac" strokeWidth="1.4" />
+      <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="#7895ac" strokeWidth="1.2" transform="rotate(-24 16 16)" />
+      <circle cx="26.9" cy="11.3" r="1.8" fill="#e2e7ec" />
     </svg>
   );
 }

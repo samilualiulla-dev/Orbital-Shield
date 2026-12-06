@@ -6,6 +6,15 @@ import { PageHead, Panel } from '@/components/ui/Panel';
 import { ErrorState, Loading } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
 
+const FIELD_LABEL: Record<string, string> = {
+  threshold_km: 'Screening threshold (km)', step_s: 'Grid step (s)', hours: 'Window (h)', max_element_age_days: 'Max. element age (days)',
+  critical_km: 'CRITICAL below (km)', high_km: 'HIGH below (km)', moderate_km: 'MODERATE below (km)', radial_escalation_km: 'Radial escalation (km)',
+  z_threshold: 'Robust z threshold', min_da_km: 'Min. Δa (km)', min_resid_km: 'Min. residual (km)', min_resid_ratio: 'Residual / median ratio',
+  watch_perigee_km: 'Watch perigee below (km)', min_rate_km_day: 'Min. decay rate (km/day)', hbr_m: 'Hard-body radius (m)',
+  experimental_tle_covariance: 'Experimental TLE covariance', min_count: 'Min. new pieces', history_window_days: 'History window (days)',
+  fresh_days: 'Fresh up to (days)', outdated_days: 'Outdated after (days)',
+};
+
 interface Resp { values: Record<string, Record<string, any>>; defaults: Record<string, Record<string, any>>; descriptions: Record<string, string> }
 
 const TITLES: Record<string, string> = {
@@ -45,7 +54,7 @@ function Group({ k, values, defaults, desc }: { k: string; values: Record<string
       <div className="form-row">
         {flat.map(([kk, v]) => (
           <div className="field" key={kk}>
-            <label htmlFor={`${k}-${kk}`}>{kk.replace(/_/g, ' ')}</label>
+            <label htmlFor={`${k}-${kk}`}>{FIELD_LABEL[kk] ?? kk.replace(/_/g, ' ')}</label>
             {typeof v === 'boolean' ? (
               <label className="row" style={{ height: 32 }}><input id={`${k}-${kk}`} type="checkbox" checked={v} onChange={(e) => setDraft({ ...draft, [kk]: e.target.checked })} /> {v ? 'on' : 'off'}</label>
             ) : (
